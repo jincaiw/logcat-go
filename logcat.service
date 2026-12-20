@@ -1,0 +1,28 @@
+[Unit]
+Description=LogCat UDP and TCP log collection and alert forwarding
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+NotifyAccess=main
+TimeoutStartSec=30
+User=logcat
+Group=logcat
+ExecStart=/usr/local/bin/logcat -state-dir /var/lib/logcat
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=40
+StateDirectory=logcat
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

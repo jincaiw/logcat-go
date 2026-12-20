@@ -1,0 +1,1 @@
+device_type=WAF;log_type=attack;attack_name=SQL注入;risk_level=high;client_ip=192.0.2.9;server_ip=10.0.0.8;server_port=443;domain=a.example.com;request_uri=/login?token=example;method=POST;action=allow;rule_id=100;timestamp=2026-12-15T14:00:00+08:00

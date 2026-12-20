@@ -1,0 +1,48 @@
+{{define "archive-fields"}}
+<div class="archive-fields">
+<label>展示方式<select name="view">
+<option value="list" {{if eq .RawMode "list"}}selected{{end}}>结构化列表</option>
+<option value="original" {{if eq .RawMode "original"}}selected{{end}}>原始报文</option>
+<option value="received" {{if eq .RawMode "received"}}selected{{end}}>接收记录</option>
+</select></label>
+<label>筛选来源<input name="source" type="search" maxlength="128" placeholder="来源 IP 或当前设备名称" value="{{.RawSource}}"></label>
+</div>
+{{end}}
+
+{{define "archive-list"}}
+{{if and .Indexed (eq .RawMode "list")}}
+<div class="archive-list">
+{{if .RawRows}}<div class="archive-head"><span>接收时间</span><span>来源设备</span><span>原始报文 · 展开查看全文</span><span>操作</span></div>{{end}}
+{{range .RawRows}}
+<article class="archive-row">
+<div class="archive-time">{{.Time}}<small>{{.Protocol}}</small></div>
+<div class="archive-device">{{if .Registered}}<strong>{{.Name}}</strong>{{else}}<span class="tag off">未登记</span>{{end}}<small title="{{.Addr}}">{{.IP}}</small></div>
+<details class="archive-payload">
+<summary><span>{{.Body}}</span></summary>
+<small>发送地址 {{.Addr}} · {{.Protocol}}</small>
+<pre>{{.Body}}</pre>
+{{if not .Text}}<small>含非文本字节，网页仅供预览。请下载原文。</small>{{else if not .Single}}<small>此记录不适合作为单行样本，请下载原文核对。</small>{{end}}
+</details>
+<form class="archive-actions" method="post" action="/archive">
+<input type="hidden" name="csrf" value="{{$.CSRF}}">
+<input type="hidden" name="op" value="from_archive">
+<input type="hidden" name="segment" value="{{$.LogFile}}">
+<input type="hidden" name="row" value="{{.Number}}">
+<input type="hidden" name="key" value="{{.Key}}">
+{{if .Text}}<button type="button" class="secondary compact" data-copy-body="{{.Encoded}}">复制原文</button>{{else}}<button class="secondary compact">下载原文</button>{{end}}
+<details>
+<summary>更多</summary>
+<div>
+{{if .Single}}<button formaction="/rules" class="secondary compact">样本测试</button>
+<button formaction="/parsers?edit=new#parser-lab" class="secondary compact">创建解析器</button>{{end}}
+{{if .Text}}<button class="secondary compact">下载原文</button>{{end}}
+{{if not .Registered}}<a href="/input?edit=new&amp;source={{.IP}}">登记设备</a>{{end}}
+</div>
+</details>
+<small role="status"></small>
+</form>
+</article>
+{{end}}
+</div>
+{{else if .Logs}}<pre class="log-raw">{{.Logs}}</pre>{{end}}
+{{end}}

@@ -1,0 +1,61 @@
+{{define "parser-lab"}}
+<div id="parser-lab" hidden>
+ <div class="lab-top">
+  <div class="lab-head"><strong>样本接入向导</strong><small>每行一条，最多 32 条。试跑不发送通知。</small></div>
+  <div class="line">
+   <select id="lab-template" aria-label="选择模板"><option value="">选择模板</option></select>
+   <button type="button" id="lab-import" class="secondary compact">导入模板</button>
+   <input type="file" id="lab-file" accept=".json,application/json" hidden>
+   {{if .Edit.Original}}<a href="/parser-lab?export={{.Edit.Original}}">导出已保存版本</a><button type="button" class="secondary compact" id="lab-previous" hidden>载入上一版</button>{{end}}
+  </div>
+ </div>
+ <ol id="lab-progress" aria-label="接入步骤"><li>样本</li><li>识别</li><li>选择解析器</li><li>字段转换</li><li>验证</li><li>告警影响</li><li>保存关联</li></ol>
+ <input type="hidden" name="reuse_id" value="">
+ <textarea id="lab-samples" name="sample" aria-label="原始日志样本" rows="4" spellcheck="false" placeholder="粘贴原始日志，或从模板加载脱敏样本">{{.Sample}}</textarea>
+ <div class="lab-tools">
+  <button type="button" id="lab-detect">识别格式与字段</button>
+  <button type="button" id="lab-trial" class="secondary">试跑草稿</button>
+ <button id="lab-back" type="button" class="secondary">返回编辑</button>
+  <button type="button" id="lab-model" class="secondary" hidden>本机 AI 辅助</button>
+  <label>测试来源 IP<input id="lab-ip" name="test_ip" data-source="{{.Source}}" value="{{if .Source}}{{.Source}}{{else}}192.0.2.1{{end}}" spellcheck="false"></label>
+  <label>保存时追加关联<select name="attach_device"><option value="">保持设备关联不变</option>{{range .Devices}}<option value="{{.ID}}" data-ip="{{.IP}}" data-parsers="{{range .ParserIDs}}{{.}} {{end}}">{{.Name}} · {{.IP}}</option>{{end}}</select></label>
+ </div>
+ <div id="lab-notice" role="status"></div>
+ <div id="lab-groups"></div>
+ <div id="lab-suggestion"></div>
+ <details id="lab-grok">
+  <summary>文本日志 · 选取字段生成 Grok</summary>
+  <small>先识别格式，再在首条正文中选中文字。固定部分按字面匹配。可多次选取。</small>
+  <textarea id="lab-body" readonly aria-label="首条日志正文"></textarea>
+  <div class="line">
+   <select id="lab-kind" aria-label="匹配类型"></select>
+   <select id="lab-target" aria-label="提取到标准字段"></select>
+   <button type="button" id="lab-add" class="secondary compact">标记选区</button>
+   <button type="button" id="lab-clear" class="secondary compact">重置选区</button>
+   <button type="button" id="lab-use" class="compact">应用 Grok</button>
+  </div>
+  <pre id="lab-pattern"></pre>
+ </details>
+ <details id="lab-meta">
+  <summary>版本与回归用例 <span id="lab-count"></span></summary>
+  <div class="lab-tools">
+   <label>版本<input id="lab-version" maxlength="64"></label>
+   <label>厂商<input id="lab-vendor" maxlength="128"></label>
+   <label>型号<input id="lab-device-model" maxlength="128"></label>
+   <label>说明<input id="lab-description" maxlength="1024"></label>
+  </div>
+  <small class="lab-tip">用例写入规则文件并随模板导出，只添加已脱敏样本。可在下方模板信息中修改预期字段。</small>
+  <div id="lab-cases"></div>
+ </details>
+ <div id="lab-results" aria-live="polite"></div>
+ <div id="lab-final" hidden>
+ <div id="lab-impact"></div>
+ <div class="line">
+ <button id="lab-reuse" name="op" value="reuse_parser" formnovalidate>保存设备关联</button>
+ <button id="lab-review" type="button">核对配置并保存</button>
+ <a id="lab-register" href="/input?edit=new">登记新设备</a>
+ </div>
+ <small id="lab-hint"></small>
+ </div>
+</div>
+{{end}}

@@ -1,0 +1,15 @@
+.DS_Store
+/bin/
+/dist/
+/SkyEye-log/
+/ipslog/
+*.zip
+*.log
+!/examples/*.log
+/logs/
+/admin.json
+/config.json
+/rules.json
+__pycache__/
+*.pyc
+/src/logcat

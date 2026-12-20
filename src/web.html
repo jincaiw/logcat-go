@@ -1,0 +1,597 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{if .Login}}登录{{else}}{{.Title}}{{end}} · LogCat</title><style>
+.editor{background:#f7fafd;border:1px solid #c7d5e3;padding:16px;border-radius:7px;margin:12px 0 18px}.editor h3{margin:0 0 15px}.editor small{overflow-wrap:anywhere}*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#182638;font:14px/1.6 system-ui,-apple-system,"Microsoft YaHei",sans-serif}a{color:var(--link)}header{height:58px;background:#fff;border-bottom:1px solid #dfe5ed;display:flex;align-items:center;justify-content:space-between;padding:0 24px;gap:12px}header strong{font-size:20px;letter-spacing:-.4px}header small{color:#627285;margin-left:10px}.shell{min-height:100vh;display:grid;grid-template-columns:204px minmax(0,1fr)}aside{background:var(--nav);color:var(--ink);border-right:1px solid var(--line);padding:22px 12px}aside .brand{padding:0 12px 25px;font-size:22px;font-weight:700}aside .brand small{display:block;color:var(--muted);font-size:12px;font-weight:400}nav{display:grid;gap:4px}nav a{display:block;color:#c8d4e3;padding:10px 12px;border-radius:5px;text-decoration:none;font-weight:500}nav a:hover{background:#f2f6fc;color:var(--link)}nav a[aria-current=page]{box-shadow:inset 3px 0 #66b7ff}.workspace{min-width:0}main{max-width:1220px;margin:auto;padding:24px}h1{font-size:24px;line-height:1.25;margin:0 0 5px}h2{font-size:17px;margin:0 0 13px}h3{font-size:15px}.pagehead{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px}.muted,small{color:#627285}p{margin:0 0 12px}section{background:#fff;border:1px solid #dfe5ed;border-radius:7px;padding:20px;margin-bottom:16px;min-width:0}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.stat{border:1px solid #e3e8ee;border-radius:5px;padding:12px}.stat b{display:block;font-size:24px;font-variant-numeric:tabular-nums}.notice{padding:10px 14px;border:1px solid #ecdcb5;background:#fff8e9;color:#715016;border-radius:5px;margin-bottom:14px}.message{background:#eff6ff;border:1px solid #c7def4;color:#184b79;padding:10px 14px;border-radius:5px;margin-bottom:14px}button,.btn{background:var(--link);color:#fff;border:1px solid var(--link);border-radius:5px;padding:8px 14px;font:inherit;text-decoration:none;cursor:pointer;display:inline-block}.secondary{background:white;color:var(--link);border-color:#c7d5e3}button:hover,.btn:hover{filter:brightness(.95)}input,textarea,select{width:100%;border:1px solid #c5d0dd;border-radius:5px;padding:9px 10px;background:white;color:inherit;font:inherit;display:block;margin:4px 0 2px}input:focus,textarea:focus,select:focus{outline:2px solid #438aff;outline-offset:1px}label{display:block;font-weight:600}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 20px;margin-bottom:16px}.field small{font-weight:400;display:block}.line{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}textarea{min-height:68px;resize:vertical}textarea.code,pre{font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}textarea.code{min-height:310px}textarea.sample{min-height:100px}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:60vh;overflow:auto;background:#f4f6fa;padding:14px;border-radius:5px}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:9px 8px;border-bottom:1px solid #e3e8ee;overflow-wrap:anywhere}th{font-size:12px;color:#627285;background:#f6f8fa}.tablewrap{overflow:auto}.login{max-width:400px;margin:7vh auto}.login label{margin-bottom:12px}.login button{width:100%}.loginmain{max-width:520px}.tag{display:inline-block;padding:2px 8px;border-radius:4px;background:#eaf3fa;color:#245c85;font-size:12px}.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}.info div{overflow-wrap:anywhere}details summary{cursor:pointer;color:var(--link)}header form{margin:0} @media(max-width:760px){.shell{display:block}aside{padding:8px 12px}aside .brand{padding:4px 6px 8px;font-size:18px}aside .brand small{display:none}nav{display:flex;overflow-x:auto;gap:4px}nav a{white-space:nowrap;padding:8px 10px}header{padding:0 14px;height:50px}main{padding:14px}.fields{grid-template-columns:1fr}section{padding:14px}.pagehead{align-items:flex-start}header small{display:none}}
+
+/* v1.4: compact visual hierarchy and responsive navigation */
+body{color:#19283a;background:#f3f6f9}aside{position:sticky;top:0;height:100vh;overflow:auto}aside .brand{font-size:24px}nav a{border-radius:7px}section{border-radius:10px}header strong{font-size:16px}h1{font-size:26px}button,.btn{min-height:38px;border-radius:6px}button.compact{font-size:12px;padding:4px 10px;min-height:30px}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #438aff;outline-offset:2px}input,textarea,select{min-height:40px}label{min-width:0}.message{background:#edf7f0;border-color:#badbc4;color:#205e38}.message.error{background:#fff1f0;border-color:#efbcb8;color:#8b2925}.key-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat{min-width:0}.stat b{overflow-wrap:anywhere}.key-stats .stat b{color:#185c8e;font-size:29px}.tag.on{background:#edf7ef;color:#26643a}.tag.off{background:#eef1f4;color:#546474}details summary{padding:8px 0;font-weight:600}textarea.code{white-space:pre;overflow:auto;tab-size:2}.dateform{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}.dateform input{margin-bottom:0}.account-form{max-width:760px}.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:white;padding:10px;z-index:5}.login{padding:26px}.line form,td form{margin:0}
+@media(max-width:900px){.key-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){aside{position:static;height:auto}nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}nav a{text-align:center;padding:8px 4px;white-space:normal;font-size:13px}h1{font-size:22px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.key-stats .stat b{font-size:24px}.login{padding:20px;margin:3vh auto}textarea.code{min-height:240px}.dateform label{flex:1;min-width:130px}}
+/* 极简商务白 */
+:root{--bg:#f7f8fa;--surface:#fff;--ink:#1d2129;--muted:#586273;--line:#e5e6eb;--blue:#1677ff;--link:#075ecb;--nav:var(--surface);--navActive:#e8f2ff;--radius:10px;--space:16px}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Microsoft YaHei",sans-serif;font-size:14px;line-height:1.55}.shell{grid-template-columns:216px minmax(0,1fr)}aside{background:var(--nav);padding:24px 12px;display:flex;flex-direction:column;gap:8px}aside .brand{padding:0 8px 24px;display:flex;align-items:center;gap:10px;font-size:23px;letter-spacing:-.5px}aside .brand small{font-size:11px;letter-spacing:0;line-height:1.6}.brandmark{display:grid;place-items:center;width:38px;height:38px;background:var(--blue);border-radius:10px;color:white;flex:none}.brandmark svg{width:24px;height:24px}.nav-label{font-size:11px;color:var(--muted);margin:13px 12px 4px;letter-spacing:.6px}.nav-label:first-child{margin-top:0}nav a{display:flex;align-items:center;gap:10px;color:#343d4b;padding:10px 12px;border-radius:7px}nav a svg{width:17px;height:17px;flex:none}nav a[aria-current=page]{background:var(--navActive);box-shadow:inset 3px 0 var(--blue);color:var(--link);font-weight:600}.nav-foot{margin-top:auto;border-top:1px solid var(--line);padding:14px 8px 0;font-size:12px;color:var(--muted)}.nav-foot b{color:var(--ink)}.workspace{min-width:0}header{height:64px;border-color:var(--line);padding:0 26px}header strong{font-size:14px;color:var(--muted);font-weight:600}header .topright{display:flex;align-items:center;gap:12px}.demo-pill{font-size:12px;border:1px solid #dce9ff;border-radius:5px;background:#edf5ff;color:var(--link);padding:4px 8px}.avatar{display:grid;place-items:center;background:#e4edf8;color:#2866a0;font-weight:700;border-radius:50%;width:30px;height:30px}main{max-width:1440px;padding:26px 28px}.pagehead{margin-bottom:20px}.pagehead h1{font-size:26px;letter-spacing:-.5px}.pagehead .muted{font-size:13px}.muted,small{color:var(--muted)}section{border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 2px 6px #1a395209;padding:20px;margin-bottom:16px}h2{font-size:17px;letter-spacing:-.15px}button,.btn{background:var(--blue);border-color:var(--blue);border-radius:7px;min-height:38px;font-weight:500;line-height:1.45}.secondary{background:white;color:var(--link);border-color:#d4dae3}.line{gap:10px}.field{font-size:13px;color:var(--ink)}.field small{font-size:12px;margin-top:5px;line-height:1.5}.fields{gap:17px 22px}input,textarea,select{border-color:#cbd1da;border-radius:7px;font-size:14px;line-height:1.5;min-height:40px}input[readonly],textarea[readonly]{background:#f5f7fa;color:#425b72}.tablewrap{border:1px solid var(--line);border-radius:7px;margin:12px 0;overflow-x:auto}th{padding:11px 12px;background:var(--bg);color:var(--muted);white-space:nowrap}td{padding:12px;border-color:var(--line);vertical-align:top}tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#f8fafc}td .line{margin:0 0 5px}td a{white-space:nowrap}a{color:var(--link);text-underline-offset:3px}.tag{border-radius:5px;font-size:12px}.notice{background:#fff9ed;color:#73511b;border-color:#eddcba;padding:10px 14px;font-size:13px}.message{border-radius:7px}.editor{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px;box-shadow:0 3px 14px #17477e10}.editor h3{font-size:18px;margin-bottom:18px}.editor .fields{grid-template-columns:repeat(2,minmax(0,1fr))}.editor label:has(textarea),.editor label:has(select[multiple]){grid-column:1/-1}.editor label:has(textarea) textarea{min-height:100px}.editor .fields label:has([name=match]),.editor .fields label:has([name=conditions]),.editor .fields label:has([name=mapping]),.editor .fields label:has([name=enums]){padding:12px;border:1px solid var(--line);border-radius:8px;background:#f8fafc}.editor details button{color:#a3332d;border-color:#e0b6b3;background:white}.rule-visual{padding-top:8px}.rule-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,1.2fr) auto;gap:8px;align-items:center}.rule-row input,.rule-row select{margin:0 0 6px;min-width:0}.rule-row button{margin-bottom:6px}.rule-visual .btn{min-height:30px}.parser-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:6px 0}.parser-checks label{display:flex;align-items:center;gap:7px;padding:8px;border:1px solid var(--line);border-radius:7px;background:white}.parser-checks input{width:auto;margin:0;min-height:auto}.stat{background:white;border:1px solid var(--line);border-radius:9px;padding:17px;box-shadow:0 2px 5px #153b5c08}.key-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.key-stats .stat b{font-size:30px;color:var(--ink);margin:8px 0 1px;font-weight:700}.key-stats .stat:nth-last-child(-n+2) b{color:#a2671c}.overview-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}.overview-grid section{margin:0}.quick-step{display:flex;align-items:flex-start;gap:12px;margin-top:15px}.step-num{display:grid;place-items:center;background:#eaf2fc;border-radius:50%;width:28px;height:28px;color:#176ac0;font-weight:700;flex:none}.status-list{display:grid;gap:10px}.status-list div{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}.status-list div:last-child{border-bottom:0}.status-list small{flex:none}.sample-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.loginmain{max-width:530px;padding-top:30px}.login{margin-top:5vh;padding:30px;max-width:440px}.login h1{font-size:24px}.login .demo-pill{display:inline-block;margin:5px 0 15px}.login input{min-height:44px}.login button{min-height:44px;margin-top:6px}.login-hero{margin-bottom:12px;color:var(--muted)}.login .muted{font-size:13px}.login .notice{margin-top:14px}.login .brandmark{margin-bottom:17px}
+@media(max-width:1050px){.overview-grid{grid-template-columns:1fr 1fr}.key-stats{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:20px}.fields{gap:14px}.shell{grid-template-columns:196px minmax(0,1fr)}}
+@media(max-width:760px){.shell{display:block}aside{display:block;padding:10px 12px;height:auto;position:static}aside .brand{padding:4px 5px 10px;font-size:19px}aside .brand small{display:inline;font-size:10px;margin-left:8px}.brandmark{width:30px;height:30px}.brandmark svg{width:20px;height:20px}nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}nav a{font-size:12px;padding:7px 3px;justify-content:center;gap:4px}nav a svg{width:13px;height:13px}.nav-label,.nav-foot{display:none}header{height:50px;padding:0 12px}header .topright{gap:6px}.avatar{display:none}header .demo-pill{font-size:10px;padding:3px 4px}header button{font-size:12px;min-height:32px;padding:5px 8px}main{padding:15px 12px}section{padding:14px}.pagehead h1{font-size:22px}.pagehead .btn{font-size:12px;padding:6px 9px;flex:none}.overview-grid{grid-template-columns:1fr}.key-stats .stat b{font-size:25px}.stat{padding:12px}.editor{padding:13px}.editor .fields{grid-template-columns:1fr}.rule-row{grid-template-columns:1fr 1fr}.rule-row input:nth-child(3){grid-column:1/-1}.rule-row button{justify-self:start}.login{padding:22px}.loginmain{padding:18px 12px}.line .btn{font-size:13px}.tablewrap{max-width:100%}}
+
+[hidden]{display:none!important}
+.model-bind select{width:auto;min-width:130px;flex:1}.model-bind button{flex:none}.model-bind{align-items:center;flex-wrap:nowrap}
+.dashboard-core{grid-template-columns:repeat(4,minmax(0,1fr))}.dashboard-core .stat b,.dashboard-core .stat:nth-last-child(-n+2) b{color:var(--ink)}.stat-unit{font-size:12px;font-weight:500;color:var(--muted)}.dashboard-core small:last-child{display:block;line-height:1.4;min-height:34px}.diag-summary{margin-bottom:0}.diag-summary h2{margin:0}.diag-ok{color:#216941;background:#edf7ef;border-radius:6px;padding:10px 12px}.diag-warn{color:#9c3c25}.diag-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.diag-chip{background:#fff2ef;color:#943923;padding:5px 10px;border:1px solid #f0d0c7;border-radius:5px;text-decoration:none}.diag-chip:hover{text-decoration:underline}.diag-value{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.diag-group th:first-child{width:27%}.diag-group th:nth-child(2){width:18%}.diag-group td,.diag-group th{padding:8px 12px}.diag-group h3{margin:15px 0 6px}.diag-summary details{border-top:1px solid var(--line);padding-top:12px}.format-guide{margin:8px 0 16px;padding:10px 12px;border:1px solid var(--line);border-radius:6px}
+@media(max-width:1050px){.dashboard-core{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:760px){.diag-group td,.diag-group th{padding:6px 7px}.diag-group th:first-child{width:auto}.diag-value{white-space:normal}.diag-value strong{white-space:nowrap}.diag-group td small{font-size:11px}.dashboard-core small:last-child{min-height:0}}
+
+/* Log viewer: consistent controls, bounded scroll area, compact service records. */
+#logs{padding:18px 20px}
+.log-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.log-top h2{margin:0;font-size:17px}.log-top small{overflow-wrap:anywhere;text-align:right;font-size:12px}
+.log-tabs{display:flex;flex-wrap:wrap;gap:3px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.log-tabs a{padding:9px 14px;border-bottom:2px solid transparent;text-decoration:none;color:var(--muted);white-space:nowrap}
+.log-tabs a[aria-current="page"]{color:var(--link);border-bottom-color:var(--link);font-weight:600}
+.log-tabs a:hover{background:#f3f7fa}
+.log-filter{display:grid;grid-template-columns:minmax(155px,1fr) minmax(210px,1.65fr) minmax(102px,.62fr) auto;gap:12px;align-items:end;margin:0 0 12px}
+.log-filter.no-date{grid-template-columns:minmax(210px,1.65fr) minmax(102px,.62fr) auto;max-width:670px}
+.log-filter label{min-width:0;font-size:13px}.log-filter input,.log-filter select,.log-filter button{height:40px;min-height:40px;margin:5px 0 0;padding:7px 10px}
+.log-filter button{min-width:82px;padding-inline:16px;white-space:nowrap}
+.log-filter select:disabled{background:var(--bg);color:#677687}
+.log-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.log-meta small{font-size:12px}
+.log-notice{padding:9px 12px;background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--muted);font-size:13px;margin:10px 0}
+.log-list{border:1px solid var(--line);border-radius:7px;overflow:auto;max-height:clamp(220px,calc(100vh - 510px),62vh)}
+.log-table{table-layout:fixed;width:100%;font-size:13px}
+.log-table th{position:sticky;top:0;z-index:1;padding:8px 12px}.log-table th:nth-child(1){width:180px}.log-table th:nth-child(2){width:104px}
+.log-table td{padding:6px 12px;vertical-align:top;overflow-wrap:anywhere}
+.log-time{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted);font-size:12px;line-height:24px}
+.log-level{display:inline-block;line-height:22px;padding:0 7px;border-radius:4px;font-size:11px;font-weight:600;background:#edf1f5;color:var(--muted);white-space:nowrap}
+.log-level.info{background:#eaf3fc;color:var(--link)}.log-level.warning{background:#fff2da;color:#87570b}.log-level.error,.log-level.critical{background:#fce9e7;color:#a53530}.log-level.debug{background:#edf1f5;color:var(--muted)}
+.log-entry{min-width:0}.log-entry summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:24px;padding:0;font-weight:400;color:var(--ink);cursor:pointer}
+.log-entry summary::-webkit-details-marker{display:none}.log-entry summary:focus-visible{outline:2px solid #438aff;outline-offset:2px;border-radius:3px}
+.log-summary{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.log-more{flex:none;color:var(--link);font-size:12px;white-space:nowrap}.log-more::before{content:"展开"}.log-entry[open] .log-more::before{content:"收起"}
+.log-entry pre{margin:8px 0 1px;padding:10px;background:var(--bg);color:#26384c;max-height:230px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.log-pager{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px}
+.log-pager .line{margin:0;gap:6px}.log-pager .btn,.log-pager button{padding:7px 12px;min-height:34px;font-size:13px;white-space:nowrap}
+.log-pager .disabled{color:#8b99a8;border-color:#e0e6ed;background:#f6f8fa;cursor:default;filter:none}
+.log-pager small{font-size:12px}.log-raw{margin:0;max-height:clamp(220px,calc(100vh - 510px),62vh);overflow:auto}
+@media(max-width:1120px){.log-filter{grid-template-columns:minmax(135px,1fr) minmax(170px,1.3fr) minmax(95px,.6fr) auto;gap:10px}}
+@media(max-width:900px){.log-filter,.log-filter.no-date{grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:none}.log-filter button{width:100%}}
+@media(max-width:600px){#logs{padding:14px 12px}.log-top{align-items:flex-start;flex-direction:column;gap:3px}.log-top small{text-align:left}.log-tabs{gap:0;margin-bottom:12px}.log-tabs a{padding:7px 9px;font-size:12px}.log-filter{gap:10px}.log-filter label.log-file{grid-column:1/-1;grid-row:2}.log-filter.no-date label.log-file{grid-row:1}.log-filter button{grid-column:1/-1}.log-filter.no-date button{grid-column:2}.log-list,.log-raw{max-height:58vh}.log-table,.log-table tbody,.log-table tr{display:block}.log-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.log-table tr{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:7px 10px;border-bottom:1px solid var(--line);gap:3px 6px}.log-table tr:last-child{border-bottom:0}.log-table td{display:block;border:0;padding:0}.log-table td:nth-child(3){grid-column:1/-1}.log-table .log-level{font-size:10px}.log-table .log-time{font-size:12px}.log-table .log-summary{font-size:12px}.log-pager{gap:6px}.log-pager .line{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.log-pager .btn,.log-pager button{text-align:center;padding:6px 5px;font-size:12px}}
+
+.entity-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0}.entity-actions form{display:inline-flex;margin:0}.entity-actions form button{padding:4px 8px;min-height:28px}
+.action-danger{color:#ad3431!important;font-weight:500;text-decoration:none;white-space:nowrap}.action-danger:hover{text-decoration:underline;color:#8e211e!important}
+.delete-panel{border:1px solid #e8c6c2;border-radius:9px;padding:18px;margin:12px 0 16px;background:#fffdfc}
+.delete-target{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin:0 0 12px;overflow-wrap:anywhere}
+.delete-target strong{font-size:16px}.delete-blocked,.delete-ready{font-weight:600;padding:9px 12px;border-radius:6px;margin:0 0 10px}
+.delete-blocked{background:#fff1ef;color:#9d322d}.delete-ready{background:#edf7ef;color:#226839}
+.delete-references{max-height:300px;overflow:auto}.delete-references table td{padding:9px 12px}.delete-references th{position:sticky;top:0;z-index:1}
+.delete-warnings{font-size:13px;background:#f7f8fa;padding:10px 12px;border-radius:6px;margin:12px 0}
+.delete-warnings h4{font-size:13px;margin:0 0 4px}.delete-warnings ul{margin:0;padding-left:20px}.delete-warnings li+li{margin-top:4px}
+.delete-confirm{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.delete-confirm p{flex-basis:100%;font-size:12px;margin:0}
+.danger-button{background:#b63833;border-color:#b63833;color:white}.danger-button:hover{background:#962b27}
+.model-bind{flex-wrap:wrap}.model-bind .action-danger{flex:none}
+@media(max-width:760px){.delete-panel{padding:12px}.entity-actions{gap:8px}.delete-references td,.delete-references th{padding:6px 8px;font-size:12px}.model-bind{flex-wrap:wrap}}
+
+.dashboard-core{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.dashboard-core .stat{padding:16px 18px;display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--line)}
+.dashboard-core .stat b{margin:3px 0;font-size:30px;line-height:1.25}
+.dashboard-core .stat small:last-child{line-height:1.5}
+.diag-summary .pagehead{margin-bottom:10px}
+.diag-summary .pagehead h2{margin:0}
+.diag-summary .diag-ok,.diag-summary .diag-warn{margin-bottom:0;padding:10px 12px;border-radius:6px}
+.diag-summary p.muted{margin:10px 0 0}
+.stats-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 2px 6px #1a395209;margin-bottom:16px}
+.stats-panel>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;color:var(--ink);list-style:none}
+.stats-panel>summary::-webkit-details-marker{display:none}
+.stats-panel>summary small{display:block;font-weight:400;margin-top:3px}
+.stats-toggle::after{content:'展开';color:var(--blue);font-size:13px}
+.stats-panel[open] .stats-toggle::after{content:'收起'}
+.stats-content{padding:16px 20px;border-top:1px solid var(--line)}
+.stats-content .diag-groups{display:grid;gap:10px}
+.stats-content .diag-group{min-width:0}
+.stats-content .diag-group h3{margin:6px 0}
+@media(max-width:1050px){.dashboard-core{grid-template-columns:repeat(2,minmax(0,1fr))}.stats-content .diag-groups{grid-template-columns:1fr}}
+@media(max-width:480px){.dashboard-core .stat{padding:10px}.dashboard-core .stat b{font-size:24px}.stats-panel>summary,.stats-content{padding:12px}}
+
+.overview-grid{margin-bottom:16px}
+.overview-grid .status-list{gap:0}
+.overview-grid .pagehead{flex-wrap:wrap;margin-bottom:14px;font-size:13px}
+.waiting{background:#eef5fd;color:#285783;padding:10px 12px;border-radius:6px}
+.queues{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px;margin-top:20px}
+.queues label{font-size:13px;font-weight:500;color:var(--muted)}
+.queues strong{float:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.queues meter{display:block;width:100%;height:14px;margin-top:6px}
+.setup-links{display:flex;align-items:center;flex-wrap:wrap;gap:12px;color:var(--muted);padding-block:14px}
+.setup-links h2{margin:0 12px 0 0;color:var(--ink)}
+.setup-links a,.diag-summary .pagehead a{text-decoration:none}
+.setup-links a:hover,.diag-summary .pagehead a:hover{text-decoration:underline}
+.stats-panel>summary{font-size:17px}
+.stats-panel>summary small{font-size:13px}
+.stats-toggle{flex:none}
+.stats-content td a{white-space:normal}
+@media(max-width:600px){.setup-links h2{width:100%}.setup-links{font-size:12px;gap:6px}.stats-content tr{display:grid;grid-template-columns:1fr auto}.stats-content tr>:last-child{grid-column:1/-1;padding-top:0}.stats-content thead th:last-child{display:none}.stats-content th:first-child,.stats-content th:nth-child(2){width:auto}.stats-content td:first-child,.stats-content td:nth-child(2){border:0}}
+.parser-section{grid-column:1/-1;margin:0;padding-bottom:8px;border-bottom:1px solid var(--line);font-size:15px}.editor .fields:has(.parser-section) label:has([name=type]),.editor .fields:has(.parser-section) label:has([name=keyword]){grid-column:1/-1}
+
+.pipeline{grid-column:1/-1;min-width:0}
+.pipeline-step{padding:12px 14px;border:1px solid var(--line);background:#f8fafc;border-radius:8px;margin-bottom:10px}
+.pipeline-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pipeline-head select{flex:1;min-width:155px;margin:0;font-weight:600}
+.pipeline-head button:disabled{opacity:.45;cursor:default}
+.pipeline-args{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:10px;margin-top:10px}
+.pipeline-args label{color:var(--muted);font-size:12px}
+.pipeline-args input,.pipeline-args select{font-size:14px;color:var(--ink)}
+.pipeline>small{margin-left:12px}
+.restore-parser{float:right;font-size:13px;font-weight:500}
+.editor .fields label[hidden]{display:none}
+
+main code,.field small{overflow-wrap:anywhere}
+#sample-test textarea.sample{font:13px/1.55 ui-monospace,monospace;margin:6px 0 12px}
+#sample-test .sample-actions{align-items:center}
+#sample-test .info{padding:12px;background:#f5f8fc;border-radius:6px}
+#sample-test .sample-actions select{width:auto;max-width:100%;margin:0}
+.pipeline-head select{min-width:0}
+@media(max-width:600px){.pipeline-head select{flex-basis:calc(100% - 40px)}.pipeline-head{justify-content:flex-end}.pipeline>small{display:block;margin:8px 0}.editor{padding:12px}}
+
+.device-search{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px 10px;margin-bottom:14px}
+.device-search label{grid-column:1/-1}
+.device-search input,.device-search button,.device-search a{height:42px;margin:0}
+.device-search input{min-width:0}
+.device-search a{display:flex;align-items:center;justify-content:center;padding:0 6px}
+@media(max-width:480px){.device-search{column-gap:6px}.device-search button{padding-inline:10px}}
+@media(min-width:1000px){#settings .fields[data-group="buffer_size"]{grid-template-columns:repeat(3,minmax(0,1fr))}#settings .fields:not([data-group="buffer_size"]):not([data-group="udp_ip"])>label:first-child{grid-column:1/-1}}
+#settings .fields+h2{border-top:1px solid #dbe4ee;padding-top:20px;margin-top:22px}#settings code,.pending-value{overflow-wrap:anywhere}#settings .pending-value{color:#854900}
+#rule-search{display:grid;grid-template-columns:2fr 1fr 1fr;margin-bottom:14px}.delivery-line{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:center;margin:10px 0}.delivery-line[hidden],#alerts tr[hidden]{display:none}.delivery-line label{min-width:0}.notify-group{grid-column:1/-1;min-width:0}.notify-group h4{margin:10px 0}.notify-group pre{white-space:pre-wrap;overflow-wrap:anywhere}.editor [hidden]{display:none!important}.editor details.notify-group{padding:12px;background:#f6f9fc}.editor .fields>.notify-group{margin-bottom:8px}.log-tabs{margin-bottom:14px}#channels td{overflow-wrap:anywhere}.template-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.template-grid>*{min-width:0}.template-grid textarea{min-height:230px}@media(max-width:760px){#rule-search,.delivery-line,.template-grid{grid-template-columns:1fr}.push-head{flex-wrap:wrap}} .recent-filter{display:grid;grid-template-columns:1.15fr 1.6fr 1fr 1fr auto;gap:12px;align-items:end;margin:18px 0 10px}.recent-filter label,.delivery-line>*{min-width:0}.recent-filter input,.recent-filter select,.recent-filter button{height:40px;margin:5px 0 0}.recent-filter .line{margin:0;height:40px}.recent-filter button{margin:0}.parser-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.parser-tools input{flex:1;min-width:145px}
+@media(max-width:480px){
+ .parser-tools{justify-content:space-between;row-gap:4px}
+ .parser-tools input{flex-basis:100%}
+}
+.parser-checks{max-height:220px;overflow:auto}.parser-checks label{overflow-wrap:anywhere}.parser-checks label:has(:checked){background:#edf6ff;border-color:#70a9e4}.parser-picker{grid-column:1/-1;min-width:0}.parser-picker .parser-checks label[hidden]{display:none}.parser-picker small{display:block}.editor .delivery-line{grid-template-columns:1fr 1.3fr 1fr auto}.delivery-line details{overflow-wrap:anywhere}@media(max-width:1050px){.recent-filter,.editor .delivery-line{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.recent-filter,.editor .delivery-line{grid-template-columns:minmax(0,1fr)}}
+header{background:var(--surface);border-color:var(--line)}
+section,.editor,.stat,.stats-panel{background:var(--surface);border-color:var(--line);box-shadow:0 2px 5px #18233205}
+.dashboard-core .stat{border-top:3px solid var(--blue)}
+button,.btn{font-weight:600}
+button:not(.secondary):not(.danger-button),.btn:not(.secondary){background:#1069e2;border-color:#1069e2}
+.secondary:hover{background:#f1f6ff;border-color:#a3c7ff;filter:none}
+input,select,textarea{accent-color:var(--blue)}
+@media(max-width:760px){aside{border-right:0;border-bottom:1px solid var(--line)}}
+.ref-list>div{padding:7px 0;border-top:1px solid var(--line)}.ref-list>div small:last-child{display:block}.ref-list>div a,.route-pair a{white-space:normal;overflow-wrap:anywhere;text-decoration:none}.route-pair a:hover,.ref-list a:hover{text-decoration:underline}.route-pair span{color:var(--muted)}.route-pair+.route-pair{margin-top:5px}.route-pair{min-width:155px}.ref-list[open]{min-width:150px}.ref-list small{overflow-wrap:anywhere}.scope-row{margin-top:4px;font-size:13px}.scope-links{display:inline-block;vertical-align:top}.scope-links summary{padding:0;white-space:nowrap}.scope-links[open]{display:block;min-width:140px;max-height:210px;overflow:auto}.scope-links div{padding:5px 0}.scope-links div a{white-space:normal;overflow-wrap:anywhere;text-decoration:none}.scope-links a:hover{text-decoration:underline}#storage-help{margin-bottom:16px;overflow-wrap:anywhere}#storage-command{user-select:all;min-width:0}#storage-help .line{flex-wrap:wrap}/* Keep the header, lists and forms on one reading grid. */
+.shell{max-width:1800px;margin-inline:auto}
+.workspace>main{max-width:none;width:100%;padding:clamp(20px,2vw,36px)}
+.workspace>header{padding-inline:clamp(20px,2vw,36px)}
+.workspace .demo-pill,.menu-switch{display:none}
+.workspace main>section,.workspace .pagehead>*{min-width:0}
+.workspace main{overflow-wrap:anywhere}
+.workspace .pagehead{gap:12px}
+.workspace .pagehead>.btn,.workspace .pagehead>button,.workspace td .tag{white-space:nowrap}
+.workspace .pagehead>.btn,.workspace .pagehead>button{flex-shrink:0}
+.workspace main>.pagehead .muted{line-height:1.6}
+#account{max-width:840px}
+#sample-test form,#settings form,.editor form{max-width:1240px}
+#settings .fields,.editor .fields{align-items:start}
+#logs .log-top small{overflow-wrap:anywhere;min-width:0}
+.tablewrap.responsive-list{container-type:inline-size}
+.responsive-list th{white-space:normal}
+.responsive-list td{word-break:normal}
+.responsive-list .scope-links[open]{min-width:0}
+@media(min-width:1500px){
+ .shell{grid-template-columns:244px minmax(0,1fr);background:var(--bg)}
+ .workspace main>section{padding:26px}
+ .workspace .dashboard-core{gap:20px}
+ .dashboard-core .stat{padding:22px}
+ .workspace .overview-grid{gap:20px}
+ .responsive-list td,.responsive-list th{padding:15px 16px}
+ .workspace .log-raw{max-height:65vh}
+}
+@media(min-width:761px) and (max-width:1040px){
+ .shell{grid-template-columns:104px minmax(0,1fr)}
+ .shell aside{padding:18px 8px}
+ aside .brand{flex-direction:column;padding:0 0 12px;gap:4px;font-size:16px}
+ aside .brand small,.nav-label,.nav-foot{display:none}
+ aside nav{display:flex;flex-direction:column;gap:3px;overflow-y:auto}
+ aside nav a{flex-direction:column;gap:4px;font-size:12px;padding:9px 2px}
+ .workspace main>section{padding:16px}
+ .workspace .editor{padding:15px}
+ .overview-grid .pagehead{align-items:flex-start}
+}
+@media(max-width:900px){
+ .workspace .overview-grid{grid-template-columns:1fr}
+ .workspace .pagehead{flex-wrap:wrap}
+ .workspace .pagehead>.line{flex-wrap:wrap}
+ .workspace .editor .fields{grid-template-columns:minmax(0,1fr)}
+ .workspace .fields>*{min-width:0}
+ .workspace #rule-search{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #rule-search>:first-child{grid-column:1/-1}
+}
+@media(max-width:760px){
+ .shell aside{padding:0 14px}
+ .shell aside .brand{height:58px;padding:0;gap:8px}
+ aside .brand small,.workspace>header strong{display:none}
+ .shell .menu-switch{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding:6px 10px;min-height:36px;font-size:13px}
+ aside:has(.menu-switch[aria-expanded=false]) nav{display:none}
+ .shell aside nav{padding:6px 0 12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .shell nav a{min-height:42px}
+ .workspace>header{height:auto;padding:0;border:0}
+ .workspace>header .topright{display:none}
+ .shell:has(.menu-switch[aria-expanded=true]) .topright,.shell:not(:has(.menu-switch)) .topright{display:flex;width:100%;justify-content:flex-end;padding:0 14px 10px}
+ .workspace>main{padding:18px clamp(12px,3vw,22px)}
+ .workspace main>.pagehead{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;margin-bottom:16px}
+ .workspace main>.pagehead h1{font-size:22px}
+ .workspace main>.pagehead .btn{font-size:13px;padding:7px 10px;min-height:36px}
+ .workspace section>.pagehead>div:first-child:not(:only-child){flex:1 1 200px}
+ .workspace .pagehead .line{margin:0}
+ .workspace main>section{padding:15px}
+ .workspace .editor{padding:13px}
+ #logs .log-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:var(--bg);border:0;border-radius:9px}
+ #logs .log-tabs a{font-size:12px;text-align:center;padding:9px 1px;border:0;border-radius:6px}
+ #logs .log-tabs a[aria-current],#logs .log-tabs a.active{background:white;box-shadow:0 1px 4px #18233220}
+ .workspace .log-raw{max-height:55vh}
+ .workspace .dashboard-core{gap:10px}
+ .dashboard-core .stat small:last-child{line-height:1.5}
+ .workspace .overview-grid .status-list strong{text-align:right}
+ .workspace .fields,.workspace #settings .fields{grid-template-columns:minmax(0,1fr)}
+ .workspace .line>*{min-width:0;max-width:100%}
+ .loginmain .login{margin:4vh auto;padding:clamp(20px,5vw,30px)}
+}
+@media(max-width:480px){
+ .workspace main>section{padding:13px}
+ .workspace .editor{padding:11px}
+ .workspace .dashboard-core .stat{padding:12px}
+ .workspace main>.pagehead .muted{font-size:12px}
+ .workspace .pagehead{gap:9px}
+ .workspace .pagehead h2{margin-bottom:4px}
+ .workspace .pagehead .line{gap:7px}
+ .workspace .pagehead .line .btn{padding-inline:9px}
+ .workspace .recent-filter{gap:10px}
+ .workspace .line{flex-wrap:wrap}
+ .shell aside nav a{flex-direction:column;gap:4px}
+ .shell nav a svg{width:18px;height:18px}
+}
+@container(max-width:760px){
+ .responsive-list table,.responsive-list tbody,.responsive-list tr{display:block;width:100%;min-width:0}
+ .responsive-list thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .responsive-list tbody tr{padding:10px 13px;background:white}
+ .responsive-list tbody tr+tr{border-top:6px solid var(--bg)}
+ .responsive-list tbody tr td{position:relative;display:flow-root;width:100%;min-width:0;max-width:none;border:0;padding:6px 0 6px 34%;text-align:left;font-size:13px;white-space:normal;min-height:31px}
+ .responsive-list td:before{content:attr(data-label);float:left;margin-left:-51%;width:46%;font-size:12px;color:var(--muted);line-height:1.55}
+ .responsive-list tbody tr td:first-child{padding:4px 0 9px;font-weight:600;font-size:14px;margin-bottom:5px;border-bottom:1px solid var(--line)}
+ .responsive-list tbody tr td:first-child:before{display:none}
+ .responsive-list tbody tr td[colspan]{font-weight:400;border:0;padding:8px 0;margin:0}
+ .responsive-list td .line{flex-wrap:wrap;gap:8px}
+ .responsive-list td .muted,.responsive-list td small{font-weight:400}
+}
+
+.sample-clock{white-space:nowrap}
+@media(max-width:540px){
+ .sample-clock{display:block}
+ .workspace .pagehead h2{line-height:1.5}
+ .workspace section>.pagehead>div:first-child:not(:only-child){flex-basis:100%}
+ .workspace .overview-grid .pagehead>div:first-child{flex-basis:auto}
+ #logs .log-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #logs .log-tabs a{grid-column:span 2}
+ #logs .log-tabs a:nth-child(n+4){grid-column:span 3}
+}
+@container(min-width:530px) and (max-width:760px){
+ .responsive-list tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
+ .responsive-list tbody tr td:first-child,.responsive-list tbody tr td:last-child,.responsive-list tbody tr td:has(pre){grid-column:1/-1}
+ .responsive-list tbody tr td:last-child:not(:first-child){padding-left:17%}
+ .responsive-list tbody tr td:last-child:not(:first-child):before{width:18%;margin-left:-20%}
+}
+#entity-editor,#channels{scroll-margin-top:260px}
+.delivery-line>div:first-child{display:grid;gap:3px}
+main>section>.editor{border:0;box-shadow:none;margin:0;padding:0}
+#parser-lab,#lab-template{scroll-margin-top:320px}
+#parser-lab{padding:16px;margin-bottom:18px;border:1px solid var(--line);background:white;border-radius:8px;overflow-wrap:anywhere}
+#parser-lab .lab-top,#parser-lab .lab-tools,#parser-lab .lab-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#parser-lab .lab-top{justify-content:space-between}
+#parser-lab .lab-tools{align-items:end}
+#parser-lab .lab-tools label{flex:1;min-width:150px;max-width:285px;font-size:12px}
+#parser-lab .lab-tools :is(button,input,select){margin:0;min-height:38px}
+#parser-lab :is(input,select){min-width:0;max-width:100%}
+#parser-lab .line select{width:auto}
+#parser-lab textarea{margin:10px 0;min-height:80px;width:100%;font:13px/1.55 ui-monospace,monospace}
+#parser-lab details{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+#parser-lab summary{cursor:pointer;color:var(--link);font-weight:500}
+#parser-lab pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+#lab-notice:not(:empty),#lab-results:not(:empty){padding:10px 12px;border-radius:6px;background:#f3f7fd;margin-top:12px}
+#parser-lab .lab-warn,#lab-notice.lab-warn{color:#994316;background:#fff6e9}
+.lab-maps{max-height:310px;overflow:auto;margin:10px 0}
+.lab-map{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(140px,1fr);gap:12px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.lab-map code{white-space:pre-wrap;overflow-wrap:anywhere}
+.lab-map select{margin:0}
+#parser-lab .lab-tip{display:block;margin:8px 0;color:var(--muted)}
+@media(max-width:640px){#parser-lab{padding:10px}#parser-lab .lab-tools label{max-width:none;flex-basis:100%}.lab-map{grid-template-columns:1fr 1fr;gap:4px}.lab-map select{grid-column:1/-1}}
+
+.workspace section.push-head{display:flex;align-items:center;justify-content:space-between;gap:14px 24px;flex-wrap:wrap;padding:18px 20px;margin-bottom:18px}
+.push-head h2{display:flex;align-items:center;gap:10px;margin:0 0 5px}
+.push-head .tag{font-weight:500;line-height:1.6}
+.push-head form{margin:0}
+.push-head [hidden]{display:none}
+#push-confirm{width:min(400px,calc(100% - 32px));margin:auto;padding:24px;border:1px solid var(--line);border-radius:12px;color:inherit;box-shadow:0 14px 50px #10203730}
+#push-confirm::backdrop{background:#101c304d}
+#push-confirm p{margin:12px 0 22px;color:var(--muted);line-height:1.7}
+#push-confirm .line{justify-content:flex-end;margin:0}
+@media(max-width:600px){.workspace section.push-head{display:grid;grid-template-columns:1fr;padding:15px;gap:12px}.push-head form>button{width:100%}}
+
+.account-menu{position:relative;margin:0;padding:0;border:0}
+.account-menu summary{display:flex;align-items:center;gap:9px;min-height:40px;padding:6px 12px;color:#344054;border-radius:8px;cursor:pointer;font-size:14px}
+.account-menu summary::-webkit-details-marker{display:none}
+.account-menu summary span{max-width:24ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account-menu summary:after{content:"";width:6px;height:6px;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg);margin:-3px 2px 0 4px}
+.account-menu[open] summary:after{transform:rotate(225deg);margin-top:3px}
+.account-menu summary:hover,.account-menu[open] summary,.account-actions a:hover{background:#f0f5fc}
+.account-actions{position:absolute;right:0;top:calc(100% + 6px);z-index:20;background:white;width:172px;padding:6px;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #172b4d1c}
+.account-actions a,.account-actions button.secondary{display:block;width:100%;font:inherit;font-size:14px;color:#344054;padding:10px 12px;text-align:left;border:0;text-decoration:none;border-radius:6px;background:transparent}
+.account-actions form{margin:4px 0 0;padding-top:4px;border-top:1px solid var(--line)}
+.account-actions button.secondary:hover{color:#b42318;background:#fff3f1}
+@media(max-width:760px){
+ .account-menu{width:100%;display:flex;align-items:center;justify-content:space-between}
+ .account-menu summary[tabindex="-1"]{pointer-events:none;min-width:0}
+ .account-menu summary:after,.account-menu .account-actions a{display:none}
+ .account-menu .account-actions{position:static;box-shadow:none;width:auto;border:0;padding:0;flex:none}
+ .account-actions form{border:0;padding:0;margin:0}
+}
+#lab-progress{display:flex;gap:5px;counter-reset:stage;padding:0;margin:12px 0 4px;flex-wrap:wrap;list-style:none}
+#lab-progress li{counter-increment:stage;font-size:12px;flex:1 0 auto;color:var(--muted);border-top:3px solid var(--line);padding:6px 6px 0}
+#lab-progress li:before{content:counter(stage) " · "}
+#lab-progress li.done{border-color:#37a581;color:#24775f}
+#lab-progress [aria-current]{border-color:var(--blue);color:var(--link);font-weight:600}
+#lab-groups:not(:empty),#lab-final{margin:12px 0 0}
+.lab-group{border-bottom:1px solid var(--line);padding:10px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lab-group>div{flex:1;min-width:min(260px,100%)}
+#lab-groups .lab-group small{display:block;font-weight:400;margin:3px 0}
+#lab-suggestion .lab-convert{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:400;margin:8px 0}
+#lab-suggestion .lab-convert input{width:16px;margin:0;min-height:16px}
+#lab-results{max-height:520px;overflow:auto}
+#lab-impact{padding:10px 12px;margin:8px 0;border-left:3px solid #299875;background:#edf9f4}
+#lab-impact.lab-warn{border-color:#dc8438}
+#lab-final .line{flex-wrap:wrap}
+#lab-previous,#lab-back{white-space:normal}
+#logs .archive-fields{grid-column:1/-1;display:grid;grid-template-columns:1fr 2fr;gap:12px;order:-1}
+#logs .archive-fields :is(input,select){width:100%;min-width:0;margin:4px 0 0}
+#logs .archive-fields label{min-width:0}
+.archive-list{border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.archive-head,.archive-row{display:grid;grid-template-columns:104px minmax(100px,15%) minmax(0,1fr) 130px;gap:12px;padding:12px;align-items:start;font-size:13px}
+.archive-head{background:#f6f8fb;color:var(--muted);font-weight:600}
+.archive-row{border-top:1px solid var(--line)}
+.archive-row>*{min-width:0}
+.archive-time{font-variant-numeric:tabular-nums}
+.archive-row small{display:block;font-size:12px;overflow-wrap:anywhere}
+.archive-row details,.archive-row form{margin:0;padding:0;border:0;background:transparent}
+.archive-row summary{cursor:pointer;color:var(--link);font-weight:500;padding:0}
+.archive-payload summary{display:flex;gap:6px}
+.archive-payload summary:before{content:"▸"}
+.archive-payload[open] summary:before{content:"▾"}
+.archive-payload summary span{font:12px/1.6 ui-monospace,monospace;color:var(--ink);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.archive-payload[open] summary span{display:none}
+.archive-payload[open] summary:after{content:"收起原文"}
+.archive-payload pre{white-space:pre-wrap;word-break:break-all;max-height:45vh;margin:6px 0 0}
+.archive-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.archive-actions button{margin:0;white-space:nowrap}
+.archive-actions details[open]{flex-basis:100%}
+.archive-actions details>div{display:grid;gap:6px;margin:6px 0}
+.archive-actions small:empty{display:none}
+.archive-actions small{flex-basis:100%}
+@media(max-width:1050px){
+ .archive-head{display:none}
+ .archive-row{grid-template-columns:1fr 1fr;gap:8px}
+ .archive-row:first-of-type{border-top:0}
+ .archive-device{text-align:right}
+ .archive-payload,.archive-actions{grid-column:1/-1}
+ .archive-actions{gap:14px}
+ .archive-actions details>div{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+}
+@media(max-width:500px){#logs .archive-fields{grid-template-columns:1fr}}
+</style><script src="/assets/admin.js" defer></script></head><body><a class="skip" href="#main">跳到主要内容</a>
+{{if .Login}}<header><strong>LogCat</strong><span class="muted">轻量日志采集与告警</span></header><main class="loginmain" id="main"><section class="login"><span class="brandmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m12 3 9 5v8l-9 5-9-5V8z M3 8l9 5 9-5 M12 13v8"/></svg></span><h1>管理员登录</h1><p class="login-hero">统一日志接收、解析与告警</p>{{if .Message}}<p class="message error" role="alert">{{.Message}}</p>{{end}}<form method="post" action="/login"><input type="hidden" name="csrf" value="{{.CSRF}}"><label>用户名<input name="username" autocomplete="username" required maxlength="64" value="{{.Username}}" autofocus></label><label>密码<input name="password" type="password" autocomplete="current-password" required maxlength="256"></label><button>登录</button></form></section></main>
+{{else}}<div class="shell"><aside><div class="brand"><span class="brandmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m12 3 9 5v8l-9 5-9-5V8z M3 8l9 5 9-5 M12 13v8"/></svg></span><div>LogCat<small>轻量日志与告警 · v{{.Version}}</small></div></div><nav aria-label="主菜单">{{range .Nav}}{{if eq .Path "/"}}<div class="nav-label">概览</div>{{end}}{{if eq .Path "/input"}}<div class="nav-label">接入与解析</div>{{end}}{{if eq .Path "/alerts"}}<div class="nav-label">告警与通知</div>{{end}}{{if eq .Path "/logs"}}<div class="nav-label">系统管理</div>{{end}}<a href="{{.Path}}" {{if eq .Path $.Path}}aria-current="page"{{end}}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{{if eq .Path "/"}}<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>{{end}}{{if eq .Path "/input"}}<rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h1M7 17h1"/>{{end}}{{if eq .Path "/parsers"}}<path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-16-4 20"/>{{end}}{{if eq .Path "/alerts"}}<path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 9h18c0-1-3-2-3-9M10 21h4"/>{{end}}{{if eq .Path "/notifications"}}<path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/>{{end}}{{if eq .Path "/rules"}}<path d="M9 3h6m-5 0v7l-6 9a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2l-6-9V3M8 14h8"/>{{end}}{{if eq .Path "/logs"}}<path d="M5 3h10l4 4v14H5zM15 3v5h4M8 12h8M8 16h8"/>{{end}}{{if eq .Path "/config"}}<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>{{end}}{{if eq .Path "/account"}}<path d="M12 2 3 6v6c0 5 4 8 9 10 5-2 9-5 9-10V6z m-4 10 3 3 5-6"/>{{end}}</svg>{{.Title}}</a>{{end}}</nav><div class="nav-foot"><b>LogCat 管理服务</b><br>统一接收 · 解析 · 告警</div></aside><div class="workspace"><header><strong>管理控制台 / {{.Title}}</strong><div class="topright"><details class="account-menu"><summary aria-label="账号菜单"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg><span>{{.Username}}</span></summary><div class="account-actions"><a href="/account">账号安全</a><form method="post" action="/logout"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="secondary">退出登录</button></form></div></details></div></header><main id="main">
+<div class="pagehead">
+{{if or .Edit .ChannelEdit .Delete}}
+<div>
+{{if .Delete}}<h1 id="delete-title">{{if eq .Delete.Operation "unbind_model"}}解除型号绑定{{else}}删除{{.Delete.Kind}}{{end}}</h1>
+{{else}}
+<h1>{{if .Edit}}{{.Edit.Title}}{{else}}{{if .ChannelOriginal}}编辑{{else if .ChannelCopy}}复制{{else}}新增{{end}}推送渠道{{end}}</h1>
+{{if eq .Path "/alerts" "/notifications"}}<span class="muted">全局推送{{if .Push}}已开启{{else}}已关闭{{end}} · 保存后立即生效</span>{{end}}
+{{end}}
+</div>
+<a class="btn secondary" href="{{.Refresh}}">返回{{if eq .Path "/input"}}设备{{else if eq .Path "/parsers"}}解析器{{else if eq .Path "/alerts"}}告警规则{{else if eq .Tab "templates"}}通知模板{{else if eq .Tab "models"}}型号绑定{{else}}推送渠道{{end}}列表</a>
+{{else}}
+<div><h1>{{.Title}}</h1><span class="muted">{{if eq .Path "/"}}自服务启动累计 · <span class="sample-clock">采样于 {{.StatsAt}}</span>{{else}}{{.Hint}}{{end}}</span></div>{{if and (ne .Path "/rules") (or (ne .Path "/logs") (eq .LogKey "unidentified"))}}<a class="btn secondary" href="{{.Refresh}}">刷新页面</a>{{end}}
+{{end}}
+</div>{{if .Message}}<p class="message {{if .Error}}error{{end}}" role="{{if .Error}}alert{{else}}status{{end}}">{{.Message}}{{if .StorageCommand}} · <a href="#storage-help">查看迁移步骤</a>{{end}}</p>{{end}}{{if .Pending}}<p class="notice">存在尚未生效的服务配置：{{range .ConfigPending}}{{.}}　{{end}}。请在服务器执行 <code>systemctl restart logcat</code> 生效；规则热更新不需要重启。</p>{{end}}
+{{if .DiskAlert}}<p role="alert" class="notice">{{.DiskAlert}}</p>{{end}}
+{{if eq .Path "/"}}
+<div class="stats key-stats dashboard-core" style="margin-bottom:16px">{{range .KeyStats}}<div class="stat"><small>{{.Name}}</small><b>{{.Value}} <span class="stat-unit">{{.Unit}}</span></b><small>{{.Hint}}</small></div>{{end}}</div>
+<div class="overview-grid"><section class="diag-summary"><div class="pagehead"><h2>运行诊断</h2><div><a href="/logs?kind=unidentified">识别诊断</a>　<a href="/logs?kind=error">错误日志</a></div></div>{{if .StatExceptions}}<p class="diag-warn">本次启动以来出现异常记录（累计值不代表当前仍异常）</p><div class="diag-chips">{{range .StatExceptions}}<a class="diag-chip" href="{{.Link}}">{{.Name}} <strong>{{.Value}}</strong> {{.Unit}}</a>{{end}}</div>{{else}}<p class="{{if .HasReceived}}diag-ok{{else}}waiting{{end}}">{{if .HasReceived}}本次启动以来未记录解析失败、丢弃、写入或通知异常。{{else}}尚未收到 Syslog 日志，请先确认设备发送地址与监听端口。{{end}}</p>{{end}}{{if .Unmatched}}<p class="muted">另有 <strong>{{.Unmatched}}</strong> 条日志未匹配解析规则。<a href="/logs?kind=unidentified">检查识别结果 →</a></p>{{end}}<div class="queues">{{range .Stats}}{{range .Items}}{{if .Capacity}}
+<div><label>{{.Name}} <strong>{{.Value}} / {{.Capacity}} {{.Unit}}</strong>
+<meter min="0" max="{{.Capacity}}" value="{{.Value}}"></meter></label></div>
+{{end}}{{end}}{{end}}</div></section><section id="overview"><h2>服务状态 <span class="tag on">运行中</span></h2><div class="status-list"><div><small>Syslog UDP</small><strong>{{.UDP}}</strong></div><div><small>Syslog TCP</small><strong>{{.TCP}}</strong></div><div><small>Web 管理</small><strong>{{.WebAddr}}</strong></div><div><small>通知推送</small><strong>{{if .Push}}已启用{{else}}未启用{{end}}</strong></div><div><small>启动时间</small><strong>{{.Started}}</strong></div></div></section></div>
+<section class="setup-links"><h2>快速接入</h2><a href="/parsers">配置解析器</a> → <a href="/input">登记设备</a> → <a href="/alerts">配置告警</a> → <a href="/rules">样本测试</a></section>
+<details class="stats-panel" id="stats-detail"><summary><span><span>运行统计明细</span> <small>按处理阶段查看计数、队列与异常</small></span><span class="stats-toggle" aria-hidden="true"></span></summary><div class="stats-content"><p class="muted">核心累计在上方展示；队列为当前等待数 / 容量。UDP 接收不统计网络和内核丢包。重启服务后清零；各线程独立采样，处理中数据可能暂未归类。</p><div class="diag-groups">{{range .Stats}}<div class="diag-group"><h3>{{.Title}}</h3><div class="tablewrap"><table><thead><tr><th scope="col">指标</th><th scope="col" class="diag-value">数值</th><th scope="col">说明</th></tr></thead><tbody>{{range .Items}}<tr><td>{{if .Link}}<a href="{{.Link}}">{{.Name}}</a>{{else}}{{.Name}}{{end}}</td><td class="diag-value {{if .Warn}}diag-warn{{end}}"><strong>{{.Value}}{{if .Capacity}} / {{.Capacity}}{{end}}</strong> <small>{{.Unit}}</small></td><td><small>{{.Hint}}</small></td></tr>{{end}}</tbody></table></div></div>{{end}}</div><p class="muted">WAF 专属计数与停止时未处理数保留在服务日志（非零时记录）。常规汇总有变化时每 5 分钟写入，空闲时每 30 分钟写入；退出后记录最终统计（受日志等级限制）。</p></div></details>
+{{end}}
+{{if .Delete}}
+{{template "delete_panel" .}}
+{{else if eq .Path "/input"}}
+<section id="input">
+{{if .Edit}}
+{{template "editor" .}}
+{{else}}
+<div class="pagehead"><div><h2>设备列表</h2><small>已登记 {{.DeviceTotal}} 台 · {{if .RegisteredOnly}}仅解析已登记设备{{else}}兼容未登记来源{{end}} · <a href="/config#settings">接入设置</a></small></div><a class="btn" href="/input?edit=new">新增设备</a></div>
+<form method="get" action="/input" class="device-search"><label for="device-query">查找设备</label><input id="device-query" name="q" value="{{.DeviceSearch}}" placeholder="名称 / IP / 类型 / 厂商 / 型号 / 分组"><button class="secondary">搜索</button><a href="/input">清除</a></form>
+<div class="tablewrap"><table><thead><tr><th>名称 / ID</th><th>设备IP地址</th><th>类型 / 厂商型号</th><th>分组</th><th>关联解析器</th><th>范围内规则</th><th>操作</th></tr></thead><tbody>{{range .Devices}}<tr><td><strong>{{.Name}}</strong><br><small>{{.ID}}</small></td><td>{{.IP}}</td><td>{{.Type}}<br><small>{{.Vendor}} {{.Model}}</small></td><td>{{.Group}}</td><td>{{template "scope-links" (index $.Scope.DeviceParsers .ID)}}</td><td>{{template "scope-links" (index $.Scope.DeviceRules .ID)}}</td><td><div class="entity-actions"><a href="/input?edit=edit&id={{.ID}}">编辑</a><a href="/input?edit=copy&id={{.ID}}">复制</a><a class="action-danger" href="/input?delete={{.ID}}">删除</a></div></td></tr>{{else}}<tr><td colspan="7">暂无符合条件的登记设备。</td></tr>{{end}}</tbody></table></div>
+<p class="muted"><a href="/config#settings">Syslog 监听设置</a> · 同一设备IP地址 只能登记一次；Syslog 来源不是身份认证。经过中继的多台设备暂不能按原设备区分。<a href="/logs?kind=unidentified">查看未登记来源及解析诊断</a></p>
+{{end}}
+</section>
+{{else if eq .Path "/parsers"}}
+<section id="parsers">
+{{if not .Edit}}
+<div class="pagehead"><div><h2>共享解析器列表</h2><small>按日志格式复用，不按设备数量创建</small></div>
+<a class="btn" href="/parsers?edit=new#parser-lab">新增解析器</a>
+</div>
+{{end}}
+<details class="format-guide"><summary>支持的日志格式及字段映射</summary><p>自动识别 RFC 3164、RFC 5424 v1、仅 PRI 和无报文头的原始正文；设备身份始终以 Syslog 来源 IP 为准。</p><p>IPS 支持安全、运行与审计日志，审计需登记并关联 IPS。天眼预置流程仅处理 alarm 类别，截断报文单独标记。雷池 WAF 专用解析器识别 JSON 和已验证的版本 42 固定字段报文；其他 WAF 可自定义。</p><div class="tablewrap"><table><thead><tr><th>正文解析方式</th><th>原始字段示例</th></tr></thead><tbody><tr><td>JSON</td><td><code>client.ip</code>（嵌套对象）</td></tr><tr><td>KV</td><td><code>src=192.0.2.9;event=attack</code>，配置分隔符</td></tr><tr><td>KV 带引号</td><td><code>src=192.0.2.9 event="port down"</code>，字段分隔符为空格</td></tr><tr><td>Regex</td><td>使用命名捕获组，例如 <code>(?P&lt;event&gt;.+)</code></td></tr><tr><td>CEF 0 / 1</td><td><code>cef.name</code>、<code>cef.severity</code>、<code>src</code></td></tr><tr><td>LEEF 1.0 / 2.0</td><td><code>leef.event_id</code>、<code>leef.product</code>、<code>src</code></td></tr><tr><td>Syslog 报文头 / 正文</td><td><code>message</code>、<code>@syslog.hostname</code>、<code>@syslog.severity</code></td></tr></tbody></table></div><p class="muted">所有正文解析器都可映射已有 Syslog 头字段，如 <code>@syslog.timestamp</code>、<code>@syslog.app_name</code>、<code>@syslog.sd.example@32473/key</code>。Syslog 严重等级为 0–7，与业务等级 1–4 不同，请用枚举映射。配置后在样本测试中验证。</p></details>
+{{if .Edit}}
+{{template "editor" .}}
+{{else}}
+<div class="tablewrap"><table><thead><tr><th>标识</th><th>类型</th><th>状态</th><th>优先级</th><th>未登记来源</th><th>关联设备</th><th>范围内规则</th><th>操作</th></tr></thead><tbody>{{range .ParserRows}}<tr><td>{{.Name}}{{if ne .Name .ID}}<div class="muted">{{.ID}}</div>{{end}}</td><td>{{if .Builtin}}内置解析器{{else}}自定义解析器{{end}}<div class="muted">{{.DeviceType}} / {{if eq .Type "native"}}内置解码{{else}}{{parserFormat .Type}}{{end}}</div></td><td><span class="tag {{if .Enabled}}on{{else}}off{{end}}">{{if .Enabled}}启用{{else}}关闭{{end}}</span></td><td>{{if .FallbackOnly}}补充 · {{.Priority}}{{else if lt .Priority 0}}内置回退{{else}}{{.Priority}}{{end}}</td><td>{{if $.RegisteredOnly}}已关闭{{else}}{{range .SourceIPs}}<div>{{.}}</div>{{else}}{{if .Builtin}}不限{{else}}仅关联设备{{end}}{{end}}{{end}}</td><td>{{template "scope-links" (index $.Scope.ParserDevices .ID)}}</td><td>{{template "scope-links" (index $.Scope.ParserRules .ID)}}</td><td><div class="entity-actions"><a href="/parsers?edit=edit&id={{.ID}}">编辑</a><a href="/parsers?edit=copy&id={{.ID}}">复制</a><a href="/parser-lab?export={{.ID}}">导出模板</a><form method="post" action="/parsers"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="op" value="toggle"><input type="hidden" name="revision" value="{{if .Builtin}}{{$.BuiltinRev}}{{else}}{{$.RuleRev}}{{end}}"><input type="hidden" name="id" value="{{.ID}}"><button class="secondary compact" name="enabled" value="{{if .Enabled}}false{{else}}true{{end}}">{{if .Enabled}}停用{{else}}启用{{end}}</button></form>{{if not .Builtin}}<a class="action-danger" href="/parsers?delete={{.ID}}">删除</a>{{end}}</div></td></tr>{{end}}</tbody></table></div>
+{{end}}
+</section>
+{{else if eq .Path "/alerts"}}
+<section id="alerts" data-models="{{len .Catalog.ModelTemplates}}">
+{{if .Edit}}
+{{range .Channels}}<template data-target="route_{{.ID}}">{{.Host}} · {{range .Notes}}{{.}} {{end}}</template>{{end}}{{range .Templates}}<template data-message="{{.ID}}">{{.Title}}
+{{.Content}}</template>{{end}}
+{{template "editor" .}}
+{{else}}
+{{if not .Push}}<p class="notice">全局推送已关闭，规则仍会匹配。<a href="/notifications">通知管理</a></p>{{end}}<div class="pagehead"><div><h2>告警规则</h2>{{range .ScopeWarnings}}<p class="notice">{{.}}</p>{{end}}<small>范围按登记设备和规则条件统计，实际命中还取决于启用状态、策略优先级和日志内容。</small></div><a class="btn" href="/alerts?edit=new">新增告警规则</a></div>
+<div class="line" id="rule-search"><input type="search" aria-label="搜索规则" placeholder="搜索规则、设备、渠道或模板"><select aria-label="规则类型"><option value="">全部类型</option><option>内置</option><option>自定义</option></select><select aria-label="启用状态"><option value="">全部状态</option><option value="on">启用</option><option value="off">停用</option></select></div><div class="tablewrap"><table><thead><tr><th>规则</th><th>适用范围</th><th>状态</th><th>推送渠道 → 通知模板</th><th>操作</th></tr></thead><tbody>{{range .BuiltinPolicies}}{{$on:=index $.Legacy .ID}}<tr><td><b>{{.Name}}</b><div class="muted">{{.Summary}}</div></td><td>内置 · <a href="/parsers?edit=edit&amp;id={{.ID}}">{{.ID}}</a><div class="scope-row">设备 {{template "scope-links" (index $.Scope.RuleDevices (printf "legacy:%s" .ID))}}</div>{{if .AllowPartial}}<div class="muted">允许部分解析</div>{{end}}</td><td><span class="tag {{if $on}}on{{else}}off{{end}}">{{if $on}}启用{{else}}停用{{end}}</span></td><td>{{template "routes" (index $.Relations.Rules (printf "legacy:%s" .ID))}}</td><td><div class="line"><a class="btn secondary compact" href="/alerts?edit=edit&id=legacy:{{.ID}}">编辑</a><form method="post" action="/alerts"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="op" value="toggle"><input type="hidden" name="revision" value="{{$.RuleRev}}"><input type="hidden" name="id" value="legacy:{{.ID}}"><button class="secondary compact" name="enabled" value="{{if $on}}false{{else}}true{{end}}">{{if $on}}停用{{else}}启用{{end}}</button></form></div></td></tr>{{end}}{{range .Alerts}}<tr><td>{{if .DisplayName}}<b>{{.DisplayName}}</b><div class="muted">{{.ID}}</div>{{else}}{{.ID}}{{end}}<div class="muted">{{.ConditionSummary}}</div></td><td>{{if .ParserID}}<a href="/parsers?edit=edit&amp;id={{.ParserID}}">{{.ParserID}}</a>{{if not (index $.ParserActive .ParserID)}}<br><small>解析器未启用</small>{{end}}{{else}}<div class="scope-row">候选解析器 {{template "scope-links" (index $.Scope.RuleParsers .ID)}}</div>{{end}}<div class="scope-row">设备 {{template "scope-links" (index $.Scope.RuleDevices .ID)}}</div>{{if .DeviceType}}<br>类型：{{.DeviceType}}{{end}}{{if .DeviceGroup}}<br>分组：{{.DeviceGroup}}{{end}}{{if .DeviceID}}<br>设备：{{.DeviceID}}{{end}}{{if .PolicyID}}<br><small>策略组：{{.PolicyID}}</small>{{end}}</td><td><span class="tag {{if .Enabled}}on{{else}}off{{end}}">{{if .Enabled}}启用{{else}}关闭{{end}}</span></td><td>{{template "routes" (index $.Relations.Rules .ID)}}</td><td><div class="entity-actions"><a href="/alerts?edit=edit&id={{.ID}}">编辑</a><a href="/alerts?edit=copy&id={{.ID}}">复制</a><form method="post" action="/alerts"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="op" value="toggle"><input type="hidden" name="revision" value="{{$.RuleRev}}"><input type="hidden" name="id" value="{{.ID}}"><button class="secondary compact" name="enabled" value="{{if .Enabled}}false{{else}}true{{end}}">{{if .Enabled}}停用{{else}}启用{{end}}</button></form><a class="action-danger" href="/alerts?delete={{.ID}}">删除</a></div></td></tr>{{end}}</tbody></table></div><p class="muted">内置策略与自定义规则独立运行；若规则重叠，请停用其中一项以避免重复告警。修改策略立即生效。</p>
+{{end}}
+</section>
+{{else if eq .Path "/notifications"}}
+{{if .Edit}}
+<section id="templates">{{template "editor" .}}</section>
+{{else if .ChannelEdit}}
+<section id="channels">{{template "channel-editor" .}}</section>
+{{else}}
+{{if not .Tab}}
+<section class="push-head" aria-labelledby="push-title">
+<div><h2 id="push-title">全局通知推送 {{if .Push}}<span class="tag on">已开启</span>{{else}}<span class="tag off">已关闭</span>{{end}}</h2>
+<small>{{if .Push}}告警满足发送条件时，将通过已启用的关联渠道推送。{{else}}所有渠道暂停发送，告警匹配和样本预览仍可用。{{end}}</small></div>
+<form method="post" action="/notifications"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="revision" value="{{.ConfigRev}}"><input type="hidden" name="op" value="push_switch">
+{{if .Push}}<button class="secondary" name="enabled" value="false">关闭推送</button>{{else}}
+<input type="hidden" name="enabled" value="true">
+<button id="enable-push" type="button" class="secondary" aria-haspopup="dialog" hidden>开启推送</button>
+<dialog id="push-confirm" aria-labelledby="confirm-title" aria-describedby="confirm-note">
+<h2 id="confirm-title">确认开启全局推送？</h2>
+<p id="confirm-note">开启后立即生效。符合条件的告警将通过已启用的关联渠道发送给真实接收人。</p>
+<div class="line"><button type="button" class="secondary" autofocus>取消</button><button type="submit" name="confirm_send" value="yes">确认开启</button></div>
+</dialog>
+<noscript><label><input type="checkbox" name="confirm_send" value="yes" required>允许发送真实通知</label><button>开启推送</button></noscript>{{end}}</form></section>
+{{end}}
+<div class="log-tabs">
+<a href="/notifications" {{if not .Tab}}aria-current="page"{{end}}>推送渠道 ({{len .Channels}})</a>
+<a href="/notifications?tab=templates" {{if .Tab}}aria-current="page"{{end}}>通知模板 ({{len .Templates}})</a>
+<a href="/logs?kind=delivery">通知记录 ↗</a>
+</div>
+{{if eq .Tab "templates"}}
+<section id="templates"><div class="pagehead"><div><h2>通知模板</h2><small>模板可由多个渠道复用。展开关联规则可查看对应的推送渠道。</small></div><a class="btn" href="/notifications?edit=new">新增模板</a></div>
+<div class="tablewrap"><table><thead><tr><th>模板名称</th><th>标题与正文</th><th>关联规则 / 型号</th><th>操作</th></tr></thead><tbody>{{range .Templates}}<tr><td><b>{{$.Catalog.TemplateName .ID}}</b><br><small>{{.ID}}</small></td><td><details><summary>预览</summary><b>{{.Title}}</b><pre>{{.Content}}</pre></details></td><td>{{template "refs" (index $.Relations.Templates .ID)}}</td><td><div class="entity-actions"><a href="/notifications?edit=edit&id={{.ID}}">编辑</a><a href="/notifications?edit=copy&id={{.ID}}">复制</a>{{if and (ne .ID "standard_event") (ne .ID "logcat_original")}}<a class="action-danger" href="/notifications?delete={{.ID}}">删除</a>{{else}}<small>系统预置</small>{{end}}</div></td></tr>{{else}}<tr><td colspan="4">暂无自定义模板</td></tr>{{end}}</tbody></table></div><p class="muted">standard_event 汇总标准字段，logcat_original 使用事件原始告警格式。两者均可编辑，不能删除。</p></section><a href="/notifications?tab=models">管理历史型号绑定 →</a>
+{{else if eq .Tab "models"}}
+<section id="models"><h2>历史型号绑定</h2><p class="muted">按设备类型、厂商、型号绑定；同型号所有设备共用。渠道指定模板优先，其次为型号绑定、规则默认模板，不改变告警条件。</p><form class="line" method="get" action="/notifications"><input type="hidden" name="tab" value="models"><input name="q" value="{{.DeviceSearch}}" placeholder="搜索类型 / 厂商 / 型号" aria-label="搜索设备型号"><button class="secondary">搜索</button><a href="/notifications?tab=models">清除</a></form><div class="tablewrap"><table><thead><tr><th>类型 / 厂商 / 型号</th><th>设备数</th><th>通知模板</th></tr></thead><tbody>{{range .Models}}{{$model:=.}}<tr><td>{{.Type}} / {{.Vendor}} / <strong>{{.Model}}</strong></td><td>{{.Count}}</td><td><form class="line model-bind" method="post" action="/notifications"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="op" value="model_template"><input type="hidden" name="edit_revision" value="{{$.EditRev}}"><input type="hidden" name="model_key" value="{{.Key}}"><select name="template_id" aria-label="{{.Model}} 通知模板">{{range $.TemplateChoices}}<option value="{{.Value}}" {{if eq .Value $model.TemplateID}}selected{{end}}>{{.Label}}</option>{{end}}</select><button class="compact">保存</button>{{if .TemplateID}}<a class="action-danger" href="/notifications?unbind={{.Key}}">解除绑定</a>{{end}}</form></td></tr>{{else}}<tr><td colspan="3">暂无符合条件的型号。请先在<a href="/input">设备接入</a>中填写设备型号。</td></tr>{{end}}</tbody></table></div><p><a href="/rules">通过样本测试预览通知 →</a></p></section>
+{{else}}
+{{template "channels" .}}
+{{end}}
+{{end}}
+{{end}}
+{{if eq .Path "/rules"}}<section id="sample-test"><p class="muted">按当前生效的规则预览解析结果和通知。测试不发送消息、不计入统计，不模拟实时去重。</p><form method="post" action="/rules"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="revision" value="{{.RuleRev}}"><div class="fields">{{if .SampleDevices}}<label>测试设备<select name="device"><option value="">手动输入来源 IP</option>{{range .SampleDevices}}<option value="{{.ID}}" data-ip="{{.IP}}" data-parsers="{{range .ParserIDs}}{{.}} {{end}}" {{if eq .ID $.SampleDevice}}selected{{end}}>{{.Type}} / {{.Vendor}} {{.Model}} · {{.Name}} ({{.IP}})</option>{{end}}</select><small>选择设备后自动填写来源 IP，仅匹配关联解析器。</small></label>{{end}}<label>解析规则<select name="parser">{{range .SampleParsers}}<option value="{{.Value}}" {{if eq .Value $.SampleParser}}selected{{end}}>{{if .Value}}{{.Label}}{{else}}自动匹配{{end}}</option>{{end}}</select></label><label>测试来源 IP<input name="source" value="{{.Source}}" placeholder="192.0.2.20"></label></div><div class="sample-actions">
+<select id="sample-example" aria-label="载入脱敏样本" hidden>
+<option value="">载入脱敏样本…</option>
+<option value="skyeye">天眼告警（截断）</option>
+<option value="ips">IPS 攻击样本</option>
+<option value="attack">WAF 攻击样本</option>
+<option value="access">WAF 访问样本</option>
+</select>
+<small>载入脱敏样本后自动匹配解析器。已选设备时沿用其关联范围。{{if .RegisteredOnly}}当前仅解析已登记设备，请先选择设备。{{end}}</small></div><label>原始日志样本（单条或每行一条，建议每批最多 32 条）<textarea class="sample" rows="6" name="sample" spellcheck="false">{{.Sample}}</textarea></label><div class="line"><button name="op" value="preview">仅测试，不推送</button><a class="btn secondary" href="/rules">清空</a></div></form><div id="sample-results" aria-live="polite">
+{{if .Batch}}<h3>批量测试结果</h3><p>共 {{len .Batch}} 条 · 告警规则命中 {{.PreviewCount}} 次（去重前）</p>
+<div class="tablewrap"><table><thead><tr><th>行号</th><th>解析状态</th><th>命中解析器</th><th>告警命中</th></tr></thead>
+<tbody>{{range .Batch}}<tr><td>{{.Row}}</td><td>{{.Status}}</td><td>{{.Parser}}</td><td>{{.Matches}}</td></tr>{{end}}</tbody></table></div>
+{{if .PlainBlocks}}<h3>事件卡片 · 仅预览</h3>{{end}}{{end}}{{if .PlainBlocks}}<pre>{{.PlainBlocks}}</pre>{{end}}{{if .Preview}}<h3>测试结果</h3><p class="muted">报文封装：{{.PreviewFormat}}{{if .PreviewFormatError}} · <strong class="diag-warn">{{.PreviewFormatError}}</strong>{{end}}</p><div class="info"><div><small>解析状态</small><br><strong>{{.PreviewStatus}}</strong></div><div><small>命中解析器</small><br>{{if .PreviewParser}}{{.PreviewParser}}{{else}}—{{end}}</div><div><small>告警规则命中数</small><br>{{.PreviewCount}}</div><div><small>可投递渠道次数（不含去重）</small><br>{{.PreviewReady}}</div></div>{{if .PreviewDecisions}}<div class="tablewrap"><table><thead><tr><th>规则 / 渠道 / 模板</th><th>处理结果</th><th>过滤关键字</th><th>去重</th></tr></thead><tbody>{{range .PreviewDecisions}}<tr><td>{{.RuleID}}<br><small>{{.ChannelName}} → {{$.Catalog.TemplateName .TemplateName}}</small></td><td>{{.Status}}</td><td>{{.FilterKeyword}}</td><td>{{.Dedup}}</td></tr>{{end}}</tbody></table></div>{{end}}{{if .SimulatedCard}}<h3>通知预览 · 模拟</h3><p class="muted">未命中告警规则。以下仅展示通知格式，不会发送。</p><pre>{{.SimulatedCard}}</pre>{{end}}{{range .PreviewDecisions}}<h3>通知预览 · {{.RuleID}} · {{.ChannelName}}</h3><p class="muted">模板：{{$.Catalog.TemplateName .TemplateName}} · {{.Status}}</p><b>{{.Alert.Title}}</b><pre>{{.Alert.Content}}</pre>{{end}}{{if .PreviewFields}}<h3>解析字段</h3><div class="tablewrap"><table><thead><tr><th>标准字段</th><th>解析值</th></tr></thead><tbody>{{range .PreviewFields}}<tr><td>{{.Key}}</td><td>{{.Value}}</td></tr>{{end}}</tbody></table></div>{{end}}<details><summary>查看测试结果 JSON（只读）</summary><pre>{{.Preview}}</pre></details>{{end}}</div></section>{{end}}
+{{if eq .Path "/logs"}}<section id="logs">
+<div class="log-top"><h2>{{.Kind}}</h2>{{if and (ne .LogKey "delivery") (ne .LogKey "unidentified")}}<small>存储目录：{{.LogDir}}</small>{{end}}</div>
+<div class="log-tabs" aria-label="日志类型">
+<a {{if eq .LogKey "service"}}aria-current="page"{{end}} href="/logs?kind=service&date={{.LogDate}}">服务日志</a>
+<a {{if eq .LogKey "raw"}}aria-current="page"{{end}} href="/logs?kind=raw&date={{.LogDate}}">原始日志</a>
+<a {{if eq .LogKey "error"}}aria-current="page"{{end}} href="/logs?kind=error">错误日志</a>
+<a {{if eq .LogKey "unidentified"}}aria-current="page"{{end}} href="/logs?kind=unidentified">设备识别诊断</a>
+<a href="/logs?kind=delivery" {{if eq .LogKey "delivery"}}aria-current="page"{{end}}>通知记录</a>
+</div>{{if or (eq .LogKey "delivery") (eq .LogKey "unidentified")}}{{template "recent-filter" .}}{{end}}{{if eq .LogKey "delivery"}}<p class="muted">按日期读取最近 512 条投递与跳过记录，留空跨日查询。发送成功表示接口确认接收。</p><div class="tablewrap"><table><thead><tr><th>时间</th><th>规则</th><th>渠道</th><th>接收人</th><th>尝试次数</th><th>结果</th></tr></thead><tbody>{{range .DeliveryRows}}<tr><td>{{.Time}}</td><td>{{.Rule}}</td><td>{{.Channel}}</td><td>{{.Recipient}}</td><td>{{.Attempts}}</td><td>{{.Status}}</td></tr>{{else}}<tr><td colspan="6">暂无通知记录</td></tr>{{end}}</tbody></table></div>{{else if eq .LogKey "unidentified"}}<p class="muted">按日期读取最近 128 条未登记或解析异常记录，留空跨日查询。摘要最多 512 字节，点击创建解析器时读取完整原文。{{if .RegisteredOnly}}仅解析已登记设备。{{else}}未登记设备可能仍由旧规则正常解析。{{end}}</p><div class="tablewrap"><table><thead><tr><th>时间 / 来源</th><th>登记状态</th><th>解析状态</th><th>样本</th></tr></thead><tbody>{{range .Observations}}<tr><td>{{.DisplayTime}}<br>{{.IP}}</td><td>{{.Registration}}</td><td>{{.StatusLabel}}</td><td style="overflow-wrap:anywhere;max-width:480px"><span>{{.Sample}}</span><form method="post" action="/parsers?edit=new#parser-lab"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="day" value="{{.Day}}"><input type="hidden" name="observation" value="{{.Key}}"><button name="op" value="from_diagnostic" class="secondary compact">创建解析器</button></form></td></tr>{{else}}<tr><td colspan="4">暂无记录</td></tr>{{end}}</tbody></table></div>{{else}}
+<form class="log-filter {{if eq .LogKey "error"}}no-date{{end}}" method="get" action="/logs" id="log-filter">
+<input type="hidden" name="kind" value="{{.LogKey}}">
+{{if eq .LogKey "raw"}}{{template "archive-fields" .}}{{end}}
+{{if ne .LogKey "error"}}<input type="hidden" name="loaded_date" value="{{.LogDate}}">
+<label>日志日期<input type="date" name="date" value="{{.LogDate}}" max="{{.Today}}" required></label>{{end}}
+<label class="log-file">日志文件<select name="file">{{range .LogFiles}}<option {{if eq . $.LogFile}}selected{{end}}>{{.}}</option>{{else}}<option value="">无日志文件</option>{{end}}</select></label>
+<label>{{if eq .LogKey "raw"}}每页条数{{else}}每页行数{{end}}<select name="size"><option {{if eq .LogPageSize 50}}selected{{end}}>50</option><option {{if eq .LogPageSize 100}}selected{{end}}>100</option><option {{if eq .LogPageSize 200}}selected{{end}}>200</option></select></label>
+<button type="submit">查看</button></form>
+<div class="log-meta"><small>{{if eq .LogKey "raw"}}日志可能含敏感信息 · 按文件顺序显示 · 设备名称按当前登记匹配{{else}}最新记录在前 · 展开可查看完整原文{{end}}</small>{{if .LogFile}}<small {{if not .Indexed}}title="文件位置 {{.LogStart}}–{{.LogEnd}} / {{.LogSize}} 字节"{{end}}>本页 {{.LogLines}} {{if .Indexed}}条{{else}}行{{end}}{{if not .NewerURL}} · 最新一页{{end}}</small>{{end}}</div>
+{{if .LogNotice}}<p class="log-notice" role="status">{{.LogNotice}}</p>{{end}}
+{{if eq .LogKey "raw"}}{{template "archive-list" .}}{{else}}{{if .LogRows}}<div class="log-list" tabindex="0" aria-label="日志列表">
+<table class="log-table"><thead><tr><th scope="col">时间</th><th scope="col">级别</th><th scope="col">日志摘要</th></tr></thead><tbody>{{range .LogRows}}
+<tr><td class="log-time">{{.Time}}</td><td><span class="log-level {{.Class}}">{{.Level}}</span></td><td><details class="log-entry"><summary><span class="log-summary">{{.Summary}}</span><span class="log-more" aria-label="展开或收起原文"></span></summary><pre>{{.Original}}</pre></details></td></tr>
+{{end}}</tbody></table></div>{{end}}{{end}}
+<div class="log-pager"><div class="line"><a class="btn secondary" href="{{.LatestURL}}">最新一页</a>{{if .NewerURL}}<a class="btn secondary" href="{{.NewerURL}}">更新一页</a>{{else}}<button class="secondary disabled" disabled>更新一页</button>{{end}}{{if .OlderURL}}<a class="btn secondary" href="{{.OlderURL}}">更早一页</a>{{else}}<button class="secondary disabled" disabled>更早一页</button>{{end}}</div>
+{{if .LogFile}}{{if not .OlderURL}}<small>已到文件最早记录</small>{{end}}{{end}}</div>
+{{end}}</section>{{end}}
+{{if eq .Path "/config"}}
+<section id="settings"><details><summary>报文存储状态</summary><p>{{.ArchiveStats}}</p></details>{{template "configform" .}}</section>
+<section><details><summary>本页已保存配置（JSON）</summary>
+<p class="muted">仅供核对，不含未保存的修改。推送参数见<a href="/notifications">通知管理</a>。</p>
+<pre>{{.Config}}</pre></details></section>
+<section id="restart-app"><div class="pagehead"><div><h2>应用重启</h2><small>加载已保存的配置。重启期间日志接收会短暂中断，所有管理员需重新登录。</small></div>
+<button type="button" class="secondary" id="restart-button" data-csrf="{{.CSRF}}">重启应用</button></div>
+<div role="status" aria-live="polite" id="restart-status"></div></section>{{end}}
+{{if eq .Path "/account"}}<section id="account"><h2>修改管理员账号和密码</h2><form method="post" action="/password" class="account-form"><input type="hidden" name="csrf" value="{{.CSRF}}"><div class="fields"><label>管理员用户名<input name="username" value="{{.Username}}" required maxlength="64"></label><label>当前密码<input name="old" type="password" autocomplete="current-password" required maxlength="256"></label><label>新密码（至少 8 个字符）<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="256" required></label><label>确认新密码<input name="confirm" type="password" autocomplete="new-password" minlength="8" maxlength="256" required></label></div><button>修改账号与密码</button></form><p class="muted">修改成功后所有会话注销，请重新登录。初始及重置密码为 8 位随机字母数字；手动密码至少 8 个字符（最多 256 UTF-8 字节），建议使用更长的独立密码。</p></section>{{end}}
+</main></div></div>{{end}}</body></html>
+{{define "configform"}}<p class="muted">保存仅修改本页配置，校验通过后写入文件，重启服务生效。</p><form method="post" action="{{.Path}}"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="op" value="config"><input type="hidden" name="revision" value="{{.ConfigRev}}">{{if .Sections}}
+{{range .Sections}}
+<h2>{{.Title}}</h2>
+{{if eq (index .Fields 0).Key "log_dir"}}<p>当前生效路径：<code>{{$.LogDir}}</code></p>
+{{if ne $.SavedDirectory $.LogDir}}<p class="notice">重启后使用：<code>{{$.SavedDirectory}}</code></p>{{end}}
+<p class="muted">留空使用 <code>{{$.DefaultDirectory}}</code>。网页保存只切换写入位置，历史日志保留在原目录。</p>
+<details id="storage-help" {{if $.StorageCommand}}open{{end}}><summary>外部目录授权与历史日志迁移</summary>
+<p>标准 Linux 安装默认限制可写目录。请先确认目标磁盘已挂载且可写，目标为专用空目录或尚未创建。已有待生效目录时，请先核对实际路径。</p>
+{{if $.StorageCommand}}<p>如需迁移，请在维护窗口由管理员在服务器执行以下命令。独立数据盘建议在命令末尾追加 <code>--require-mount 实际挂载点</code>。</p>
+<div class="line"><code id="storage-command">{{$.StorageCommand}}</code><button type="button" class="secondary compact" id="copy-storage">复制命令</button><small role="status" id="storage-status"></small></div>
+{{else}}<p>管理员可使用 <code>sudo /usr/local/bin/logcat-storage --show</code> 核对配置路径，再用 logcat-storage 指定新的独立目录。</p>{{end}}
+<p>迁移工具会停止服务、复制并校验日志、设置 systemd 写入授权并启动服务。旧日志保留。迁移成功后无需重复保存路径。</p></details>{{end}}
+<div class="fields" data-group="{{(index .Fields 0).Key}}">{{range .Fields}}<label class="field">{{template "setting" .}}{{with index $.ActiveValues .Key}}<small class="pending-value">待重启 · 当前生效：{{.}}</small>{{end}}</label>{{end}}</div>
+{{end}}
+{{else}}<div class="fields">{{range .Fields}}<label class="field">{{template "setting" .}}</label>{{end}}</div>{{end}}
+<button>保存</button></form>{{end}}
+{{define "setting"}}{{.Label}}{{if eq .Key "timezone"}}<input type="text" name="timezone" value="{{.Value}}" list="timezones" required maxlength="128" autocomplete="off"><datalist id="timezones"><option value="Asia/Shanghai"></option><option value="UTC"></option><option value="Asia/Hong_Kong"></option><option value="Asia/Taipei"></option><option value="Asia/Tokyo"></option><option value="Asia/Singapore"></option><option value="Asia/Kolkata"></option><option value="Europe/London"></option><option value="Europe/Berlin"></option><option value="America/New_York"></option><option value="America/Los_Angeles"></option><option value="Australia/Sydney"></option></datalist>{{else if eq .Kind "list"}}<textarea name="{{.Key}}" spellcheck="false">{{.Value}}</textarea>{{else if eq .Kind "bool"}}<select name="{{.Key}}"><option value="false" {{if eq .Value "false"}}selected{{end}}>关闭</option><option value="true" {{if eq .Value "true"}}selected{{end}}>启用</option></select>{{else if eq .Kind "level"}}<select name="{{.Key}}"><option {{if eq .Value "DEBUG"}}selected{{end}}>DEBUG</option><option {{if eq .Value "INFO"}}selected{{end}}>INFO</option><option {{if eq .Value "WARNING"}}selected{{end}}>WARNING</option><option {{if eq .Value "ERROR"}}selected{{end}}>ERROR</option><option {{if eq .Value "CRITICAL"}}selected{{end}}>CRITICAL</option></select>{{else}}<input name="{{.Key}}" type="{{.Kind}}" value="{{.Value}}" {{if eq .Kind "number"}}step="1" {{if .Min}}min="{{.Min}}" max="{{.Max}}"{{end}} required{{end}}>{{end}}<small>{{.Hint}}</small>{{end}}
+
+{{define "editor"}}{{if .Edit}}<div class="editor" id="entity-editor"><form method="post" action="{{.Path}}"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="edit_revision" value="{{.EditRev}}"><input type="hidden" name="original" value="{{.Edit.Original}}">{{if and .Edit.NoDelete (eq .Edit.Kind "parser")}}<p class="notice">内置解析器不可删除，其他编辑和保存能力与自定义解析器一致。</p>{{end}}{{if eq .Edit.Kind "parser"}}{{template "parser-lab" .}}{{end}}<div class="fields">{{range .Edit.Fields}}{{$f:=.}}{{if eq $.Edit.Kind "parser"}}{{if eq .Key "id"}}<h4 class="parser-section">基本信息</h4>{{else if eq .Key "steps"}}<h4 class="parser-section">解析流程{{if $.Edit.NoDelete}}<a class="restore-parser" href="/parsers?edit=defaults&amp;id={{$.Edit.Original}}">恢复默认步骤</a>{{end}}</h4>{{else if eq .Key "source_ips"}}<h4 class="parser-section">来源与匹配</h4>{{else if eq .Key "mapping"}}<h4 class="parser-section">字段处理</h4>{{end}}{{end}}{{if eq .Key "route_default"}}<h4 class="parser-section">通知渠道与模板</h4><small style="grid-column:1/-1">每个渠道选择一个模板。移除渠道只取消本规则的关联。<a href="/notifications" target="_blank" rel="noopener">管理渠道与模板 ↗</a></small>{{end}}<label class="field" data-key="{{.Key}}">{{.Label}}{{if eq .Kind "fixed"}}<input type="text" readonly value="{{.Value}}">{{else if eq .Kind "textarea"}}<textarea name="{{.Key}}" spellcheck="false" {{if .Required}}required{{end}}>{{.Value}}</textarea>{{else if eq .Kind "select"}}<select name="{{.Key}}">{{range .Choices}}<option value="{{.Value}}" {{if eq .Value $f.Value}}selected{{end}}>{{.Label}}</option>{{end}}</select>{{else if eq .Kind "multi"}}<select name="{{.Key}}" multiple size="6" required>{{range .Choices}}<option value="{{.Value}}" {{if hasLine $f.Value .Value}}selected{{end}}>{{end}}</select>{{else}}<input type="{{.Kind}}" name="{{.Key}}" value="{{.Value}}" {{if .Required}}required{{end}} {{if and (eq .Key "id") $.Edit.Original}}readonly{{end}}>{{end}}<small>{{.Hint}}</small></label>{{end}}</div><div class="line"><button name="op" value="save_entity">保存</button><a class="btn secondary" href="{{.Refresh}}">取消</a></div></form>{{if and .Edit.Original (not .Edit.NoDelete)}}<a class="action-danger" href="{{.Path}}?delete={{.Edit.Original}}">删除此项</a>{{end}}</div>{{end}}{{end}}
+{{define "delete_panel"}}{{if .Delete}}<div class="delete-panel" id="delete-panel" aria-labelledby="delete-title">
+<div class="delete-target"><strong>{{.Delete.Name}}</strong>{{if eq .Delete.Operation "delete_entity"}}<small>ID：{{.Delete.ID}}</small>{{end}}</div>
+{{if .Delete.Protected}}<p class="notice" role="status">{{.Delete.Protected}}</p>{{else if .Delete.Blockers}}<p class="delete-blocked" role="status">暂不能删除 · {{len .Delete.Blockers}} 项关联需要先处理</p>
+<div class="tablewrap delete-references"><table><thead><tr><th>关联类型</th><th>对象</th><th>原因</th><th>操作</th></tr></thead><tbody>{{range .Delete.Blockers}}<tr><td>{{.Kind}}</td><td>{{.Name}}</td><td>{{.Detail}}</td><td><a href="{{.Link}}">处理关联</a></td></tr>{{end}}</tbody></table></div>{{else}}<p class="delete-ready" role="status">关联检查通过，可以{{if eq .Delete.Operation "unbind_model"}}解除绑定{{else}}删除{{end}}。</p>{{end}}
+{{if .Delete.Warnings}}<div class="delete-warnings"><h4>影响范围</h4><ul>{{range .Delete.Warnings}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
+{{if .Delete.Allowed}}<form method="post" action="{{.Path}}" class="delete-confirm">
+<input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="edit_revision" value="{{.EditRev}}"><input type="hidden" name="confirm_delete" value="yes">
+{{if eq .Delete.Operation "unbind_model"}}<input type="hidden" name="model_key" value="{{.Delete.ID}}">{{else}}<input type="hidden" name="id" value="{{.Delete.ID}}"><input type="hidden" name="original" value="{{.Delete.ID}}">{{end}}
+<p class="muted">提交后立即生效。系统会保留最近三份删除前的有效规则配置，不删除历史日志。</p>
+<button class="danger-button" name="op" value="{{.Delete.Operation}}">{{if eq .Delete.Operation "unbind_model"}}确认解除绑定{{else}}确认删除{{end}}</button>
+<a href="{{.Refresh}}" class="btn secondary">取消</a></form>{{end}}</div>{{end}}{{end}}
+{{define "channel-editor"}}
+{{with .ChannelEdit}}
+<form class="editor" method="post" action="/notifications"><input type="hidden" name="revision" value="{{$.ConfigRev}}">
+{{if $.ChannelCopy}}<input type="hidden" name="copy" value="1">{{end}}
+<input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="edit_revision" value="{{$.EditRev}}"><input type="hidden" name="original" value="{{$.ChannelOriginal}}">
+<div class="fields">
+<label>渠道 ID<input name="channel_id" required pattern="[A-Za-z0-9_\-]{1,64}" value="{{.ID}}" {{if $.ChannelOriginal}}readonly{{end}}><small>英文、数字、下划线或短横线，保存后固定</small></label>
+<label>渠道名称<input name="name" required value="{{.Name}}" {{if eq $.ChannelOriginal "default"}}readonly{{end}}></label>
+<label>推送接口 URL<input type="url" name="endpoint" required value="{{.URL}}"><small>使用微聊接口协议，仅填写可信地址</small></label>
+<label>消息跳转 URL<input type="url" name="redirect" required value="{{.Redirect}}"></label>
+<label>接收人 ID（支持批量粘贴）<textarea name="recipients" required>{{lines .Notes}}</textarea></label>
+<label>渠道状态<select name="enabled"><option value="false">停用</option><option value="true" {{if .Enabled}}selected{{end}}>启用</option></select><small>只有已关联的规则使用此渠道。停用后不会转发到默认渠道。</small></label>
+<label>请求超时（秒）<input type="number" name="timeout" required min="1" max="300" value="{{.Timeout}}"></label>
+<label>最多尝试次数（含首次）<input type="number" name="retries" required min="1" max="8" value="{{.Retries}}"></label>
+</div><div class="line"><button name="op" value="{{if eq $.ChannelOriginal "default"}}save_default{{else}}save_channel{{end}}">保存</button><a class="btn secondary" href="/notifications">取消</a></div></form>
+{{end}}{{end}}
+{{define "channels"}}
+<section id="channels">
+<div class="pagehead"><div><h2>推送渠道</h2><small>在<a href="/alerts">告警规则</a>中关联渠道与模板。展开关联规则可查看各自使用的模板。</small></div><a class="btn" href="/notifications?channel=">新增渠道</a></div>
+<div class="tablewrap"><table><thead><tr><th>渠道 / 接口</th><th>状态</th><th>关联规则</th><th>接收人数</th><th>操作</th></tr></thead><tbody>
+
+{{range .Channels}}<tr><td><b>{{.Name}}</b><br><small>{{.Host}}</small></td><td><span class="tag {{if .Enabled}}on{{else}}off{{end}}">{{if .Enabled}}启用{{else}}停用{{end}}</span></td><td>{{template "refs" (index $.Relations.Channels .ID)}}</td><td><details><summary>{{len .Notes}} 人</summary>{{range .Notes}}<div>{{.}}</div>{{end}}</details></td><td><div class="entity-actions"><a href="/notifications?channel={{.ID}}">编辑</a>
+<a href="/notifications?channel={{.ID}}&amp;copy=1">复制</a>
+{{if and $.Push .Enabled}}<details><summary>测试</summary><form method="post" action="/notifications"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="op" value="test_notification"><input type="hidden" name="channel_id" value="{{.ID}}"><input type="hidden" name="edit_revision" value="{{$.EditRev}}"><input type="hidden" name="revision" value="{{$.ConfigRev}}"><select name="recipient">{{range .Notes}}<option>{{.}}</option>{{end}}</select><label><input style="width:auto" type="checkbox" required name="confirm_send" value="yes">确认真实发送一条消息</label><button>发送测试通知</button></form></details>{{end}}
+{{if ne .ID "default"}}<details><summary class="action-danger">删除</summary><form method="post" action="/notifications"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="edit_revision" value="{{$.EditRev}}"><input type="hidden" name="original" value="{{.ID}}"><input type="hidden" name="channel_id" value="{{.ID}}"><input type="hidden" name="op" value="delete_channel"><button class="compact" name="confirm_delete" value="yes">确认删除 {{.Name}}</button></form></details>{{end}}</div></td></tr>{{end}}
+</tbody></table></div></section>{{end}}
+{{define "routes"}}{{range .}}<div class="route-pair"><a href="/notifications?channel={{.ChannelID}}">{{.Channel}}</a>{{if .Disabled}}<small>（停用）</small>{{end}} <span>→</span> <a href="/notifications?edit=edit&amp;id={{.TemplateID}}">{{.Template}}</a>{{if .Note}}<small> · {{.Note}}</small>{{end}}</div>{{end}}{{end}}
+{{define "refs"}}{{if .}}<details class="ref-list"><summary>{{len .}} 项</summary>{{range .}}<div><a href="{{.Link}}">{{.Name}}</a>{{if .Disabled}}<small>（规则停用）</small>{{end}}<small>{{.Detail}}</small></div>{{end}}</details>{{else}}<small>未引用</small>{{end}}{{end}}
+{{define "recent-filter"}}
+{{$diag:=eq .LogKey "unidentified"}}{{$f:=.Recent}}
+<form class="recent-filter" action="/logs" method="get">
+<input type="hidden" name="kind" value="{{.LogKey}}">
+<label>日期<input type="date" name="date" max="{{.Today}}" value="{{$f.Date}}"></label>
+<label>关键词<input type="search" name="q" value="{{$f.Query}}" placeholder="{{if $diag}}设备IP地址或日志样本{{else}}规则、渠道或接收人{{end}}"></label>
+<label>{{if $diag}}登记状态{{else}}推送渠道{{end}}<select name="scope"><option value="">全部</option>{{range $f.Scopes}}<option {{if eq . $f.Scope}}selected{{end}}>{{.}}</option>{{end}}</select></label>
+<label>{{if $diag}}解析状态{{else}}投递结果{{end}}<select name="status"><option value="">全部</option>{{range $f.Statuses}}<option {{if eq . $f.Status}}selected{{end}}>{{.}}</option>{{end}}</select></label>
+<div class="line"><button>筛选</button><a href="/logs?kind={{.LogKey}}">清除</a></div>
+</form><small>显示 {{$f.Count}} / {{$f.Total}} 条</small>
+{{end}}
+{{define "scope-links"}}{{if .}}<details class="scope-links"><summary>{{len .}} 项</summary>{{range .}}<div><a href="{{.Link}}">{{.Name}}</a>{{if .State}} <small>（{{.State}}）</small>{{end}}</div>{{end}}</details>{{else}}<small>—</small>{{end}}{{end}}

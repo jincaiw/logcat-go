@@ -1,0 +1,150 @@
+{
+  "legacy_alerts": {
+    "ips": true,
+    "skyeye": true,
+    "system": true
+  },
+  "parsers": [
+    {
+      "id": "waf_example",
+      "enabled": true,
+      "priority": 100,
+      "device_type": "WAF",
+      "source_ips": [],
+      "type": "json",
+      "match": [
+        {
+          "field": "device_type",
+          "operator": "eq",
+          "value": "WAF"
+        }
+      ],
+      "mapping": {
+        "action": "action",
+        "dst_ip": "server_ip",
+        "dst_port": "server_port",
+        "event_kind": "log_type",
+        "event_name": "attack_name",
+        "event_time": "timestamp",
+        "host": "domain",
+        "method": "method",
+        "rule_id": "rule_id",
+        "severity": "risk_level",
+        "severity_rank": "risk_level",
+        "src_ip": "client_ip",
+        "uri": "request_uri"
+      },
+      "enums": {
+        "action": {
+          "allow": "未阻断",
+          "block": "已阻断",
+          "detect": "未阻断",
+          "unknown": "未知"
+        },
+        "severity_rank": {
+          "critical": "4",
+          "high": "3",
+          "low": "1",
+          "medium": "2"
+        }
+      },
+      "required_fields": [
+        "event_kind"
+      ]
+    }
+  ],
+  "alerts": [
+    {
+      "id": "high_global",
+      "enabled": true,
+      "parser_id": "",
+      "device_type": "WAF",
+      "policy_id": "high",
+      "conditions": [
+        {
+          "field": "event_kind",
+          "operator": "eq",
+          "value": "attack"
+        },
+        {
+          "field": "severity_rank",
+          "operator": "gte",
+          "value": "3"
+        }
+      ],
+      "template_id": "standard_event",
+      "dedup_seconds": 300,
+      "dedup_fields": [
+        "event_name",
+        "src_ip",
+        "dst_ip",
+        "host",
+        "uri",
+        "severity_rank",
+        "action"
+      ],
+      "local_filter": true
+    },
+    {
+      "id": "core_critical",
+      "enabled": true,
+      "parser_id": "",
+      "device_type": "WAF",
+      "policy_id": "high",
+      "conditions": [
+        {
+          "field": "event_kind",
+          "operator": "eq",
+          "value": "attack"
+        },
+        {
+          "field": "severity_rank",
+          "operator": "gte",
+          "value": "4"
+        }
+      ],
+      "template_id": "standard_event",
+      "dedup_seconds": 300,
+      "dedup_fields": [
+        "event_name",
+        "src_ip",
+        "dst_ip",
+        "host",
+        "uri",
+        "severity_rank",
+        "action"
+      ],
+      "local_filter": true,
+      "device_group": "core"
+    }
+  ],
+  "templates": [
+    {
+      "id": "waf",
+      "title": "WAF告警[{{.severity}}]: {{.event_name}}",
+      "content": "设备: {{.device_ip}}\n事件: {{.event_name}}\n等级: {{.severity}}\n时间: {{.event_time}}\n源IP: {{.src_ip}}\n目的IP: {{.dst_ip}}:{{.dst_port}}\n网站: {{.host}}\n路径: {{.uri}}\n方法: {{.method}}\n规则: {{.rule_id}}\n处置: {{.action}}"
+    }
+  ],
+  "schema_version": 2,
+  "devices": [
+    {
+      "id": "waf_a",
+      "name": "示例WAF A",
+      "ip": "192.0.2.31",
+      "type": "WAF",
+      "group": "core",
+      "parser_ids": [
+        "waf_example"
+      ]
+    },
+    {
+      "id": "waf_b",
+      "name": "示例WAF B",
+      "ip": "192.0.2.32",
+      "type": "WAF",
+      "parser_ids": [
+        "waf_example"
+      ]
+    }
+  ]
+}

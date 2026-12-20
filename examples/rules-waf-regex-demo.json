@@ -1,0 +1,113 @@
+{
+  "legacy_alerts": {
+    "ips": true,
+    "skyeye": true,
+    "system": true
+  },
+  "parsers": [
+    {
+      "id": "waf_example",
+      "enabled": true,
+      "priority": 100,
+      "device_type": "WAF",
+      "source_ips": [
+        "192.0.2.20"
+      ],
+      "type": "regex",
+      "match": [
+        {
+          "field": "device_type",
+          "operator": "eq",
+          "value": "WAF"
+        }
+      ],
+      "mapping": {
+        "action": "action",
+        "dst_ip": "server_ip",
+        "dst_port": "server_port",
+        "event_kind": "log_type",
+        "event_name": "attack_name",
+        "event_time": "timestamp",
+        "host": "domain",
+        "method": "method",
+        "rule_id": "rule_id",
+        "severity": "risk_level",
+        "severity_rank": "risk_level",
+        "src_ip": "client_ip",
+        "uri": "request_uri"
+      },
+      "enums": {
+        "action": {
+          "allow": "未阻断",
+          "block": "已阻断",
+          "detect": "未阻断",
+          "unknown": "未知"
+        },
+        "severity_rank": {
+          "critical": "4",
+          "high": "3",
+          "low": "1",
+          "medium": "2"
+        }
+      },
+      "required_fields": [
+        "event_kind"
+      ],
+      "pattern": "^(?P<device_type>WAF) (?P<log_type>attack|access) (?P<attack_name>\\S+) (?P<risk_level>\\S+) (?P<client_ip>\\S+) (?P<domain>\\S+) (?P<request_uri>\\S+) (?P<action>\\S+)$"
+    }
+  ],
+  "alerts": [
+    {
+      "id": "waf_high",
+      "enabled": true,
+      "parser_id": "waf_example",
+      "conditions": [
+        {
+          "field": "event_kind",
+          "operator": "eq",
+          "value": "attack"
+        },
+        {
+          "field": "severity_rank",
+          "operator": "gte",
+          "value": "3"
+        },
+        {
+          "field": "severity_rank",
+          "operator": "lte",
+          "value": "4"
+        },
+        {
+          "field": "event_name",
+          "operator": "exists",
+          "value": ""
+        },
+        {
+          "field": "src_ip",
+          "operator": "exists",
+          "value": ""
+        }
+      ],
+      "template_id": "waf",
+      "dedup_seconds": 300,
+      "dedup_fields": [
+        "src_ip",
+        "dst_ip",
+        "dst_port",
+        "host",
+        "rule_id",
+        "event_name",
+        "uri",
+        "severity_rank",
+        "action"
+      ]
+    }
+  ],
+  "templates": [
+    {
+      "id": "waf",
+      "title": "WAF告警[{{.severity}}]: {{.event_name}}",
+      "content": "设备: {{.device_ip}}\n事件: {{.event_name}}\n等级: {{.severity}}\n时间: {{.event_time}}\n源IP: {{.src_ip}}\n目的IP: {{.dst_ip}}:{{.dst_port}}\n网站: {{.host}}\n路径: {{.uri}}\n方法: {{.method}}\n规则: {{.rule_id}}\n处置: {{.action}}"
+    }
+  ]
+}

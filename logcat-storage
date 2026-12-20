@@ -1,0 +1,98 @@
+#!/bin/sh
+# Standard installation only. Root manages the systemd write boundary.
+set -eu
+umask 077
+fail() { printf '%s\n' "$*" >&2; exit 1; }
+[ "$(id -u)" -eq 0 ] || fail '请使用 sudo logcat-storage /绝对路径 [--require-mount /挂载点]'
+state=/var/lib/logcat
+unit=/etc/systemd/system/logcat.service.d
+conf=$unit/90-log-directory.conf
+[ -f /usr/local/bin/logcat ] || fail '请先安装 LogCat。'
+old=$state/logs
+if [ -f "$conf" ]; then
+  old=$(sed -n 's/^Environment=LOGCAT_LOG_DIR=//p' "$conf")
+  oldmount=$(sed -n 's/^AssertPathIsMountPoint=//p' "$conf")
+  if [ -n "$oldmount" ] && [ "${1:-}" != '--show' ]; then mountpoint -q -- "$oldmount" || fail '原日志数据盘未挂载，禁止迁移。'; fi
+fi
+# New Web override takes precedence; query the binary using the drop-in as fallback.
+old=$(runuser -u logcat -- env LOGCAT_LOG_DIR="$old" /usr/local/bin/logcat -log-directory)
+[ -n "$old" ] || fail '现有日志路径配置无效。'
+if [ "${1:-}" = '--show' ]; then printf '%s\n' "$old"; exit 0; fi
+[ "$#" -eq 1 ] || [ "$#" -eq 3 ] || fail '用法: logcat-storage /绝对路径 [--require-mount /挂载点]'
+new=$1
+valid_path() { case "$1" in /*) ;; *) return 1;; esac; case "$1" in *[!a-zA-Z0-9_./-]*) return 1;; esac; }
+valid_path "$new" || fail '仅支持不含空格及特殊字符的绝对路径。'
+[ "$(realpath -m -- "$new")" = "$new" ] || fail '目标必须是规范绝对路径，不能包含软链接、.. 或尾部斜杠。'
+case "$new" in /|/etc|/etc/*|/usr|/usr/*|/bin|/bin/*|/sbin|/sbin/*|/lib*|/proc|/proc/*|/sys|/sys/*|/dev|/dev/*|/run|/run/*|/tmp|/tmp/*|/var/tmp|/var/tmp/*|/home|/home/*|/root|/root/*|/boot|/boot/*|/var|/var/lib|/var/lib/logcat|/var/lib/logcat/*|/var/log) fail '请选择独立日志目录（例如 /data/logcat/logs），不能使用系统目录或状态目录。';; esac
+if [ "$#" -eq 3 ]; then
+  [ "$2" = '--require-mount' ] || fail '未知参数。'
+  valid_path "$3" || fail '挂载点无效。'
+  mountpoint -q -- "$3" || fail '指定数据盘未挂载，未进行迁移。'
+  case "$new" in "$3"|"$3"/*) ;; *) fail '日志路径不在指定挂载点内。';; esac
+fi
+[ -d "$old" ] || fail "旧日志目录不存在: $old；请先检查旧数据盘是否挂载。"
+oldreal=$(realpath -e -- "$old")
+if [ "$new" != "$oldreal" ]; then
+  case "$new/" in "$oldreal/"*) fail '新旧目录不能嵌套。';; esac
+  case "$oldreal/" in "$new/"*) fail '新旧目录不能嵌套。';; esac
+  if [ -e "$new" ]; then
+    [ -d "$new" ] || fail '目标不是目录。'
+    [ -z "$(find "$new" -mindepth 1 -maxdepth 1 -print -quit)" ] || fail '目标目录非空；为避免覆盖日志，请选择空目录。'
+  fi
+  install -d -m 0700 -o logcat -g logcat "$new"
+fi
+# Automatically pin the currently mounted filesystem; explicit requirement is stronger.
+mount=$(findmnt -n -o TARGET -T "$new")
+valid_path "$mount" || fail '无法识别目标挂载点。'
+if [ "$#" -eq 3 ]; then mount=$3; fi
+printf '原目录: %s\n目标目录: %s\n挂载点: %s\n' "$old" "$new" "$mount"
+df -h "$new"
+# Confirm writable before downtime; never change parent directory permissions.
+runuser -u logcat -- test -x "$new" || fail 'logcat 账号无法进入目标目录，请检查父目录权限。'
+runuser -u logcat -- test -w "$new" || fail 'logcat 账号无法写入目标目录。'
+mkdir -p "$unit"
+backup=$(mktemp -d)
+[ ! -f "$conf" ] || cp -p "$conf" "$backup/old.conf"
+active=0; stopped=0; changed=0; committed=0; config_changed=0
+if systemctl is-active --quiet logcat.service; then active=1; fi
+cleanup() {
+  rc=$?; trap - EXIT HUP INT TERM
+  if [ "$committed" -eq 0 ]; then
+    if [ "$changed" -eq 1 ]; then
+      systemctl stop logcat.service || true
+      if [ -f "$backup/old.conf" ]; then cp -p "$backup/old.conf" "$conf" || rc=1; else rm -f "$conf" || rc=1; fi
+      systemctl daemon-reload || rc=1
+    fi
+    if [ "$config_changed" -eq 1 ]; then cp -p "$backup/config.json" "$state/config.json" || rc=1; fi
+    if [ "$active" -eq 1 ] && [ "$stopped" -eq 1 ]; then systemctl start logcat.service || rc=1; fi
+    echo '迁移未完成；原日志未删除，已尝试恢复原服务配置。目标中的复制数据保留供核查。' >&2
+  fi
+  rm -rf "$backup"
+  exit "$rc"
+}
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+stopped=1
+systemctl stop logcat.service
+cp -p "$state/config.json" "$backup/config.json"
+config_changed=1
+runuser -u logcat -- /usr/local/bin/logcat -clear-log-directory
+if [ "$new" != "$oldreal" ]; then
+  # Copy as the service account, refuse unexpected special files and symbolic links.
+  bad=$(runuser -u logcat -- find "$oldreal" -mindepth 1 ! -type f ! -type d -print -quit)
+  [ -z "$bad" ] || fail '旧日志目录含软链接或特殊文件，请人工核查。'
+  runuser -u logcat -- cp -a -- "$oldreal/." "$new/"
+  runuser -u logcat -- diff -qr -- "$oldreal" "$new"
+fi
+{
+  printf '[Unit]\nRequiresMountsFor=%s\n' "$new"
+  if [ "$mount" != / ]; then printf 'AssertPathIsMountPoint=%s\n' "$mount"; fi
+  printf '\n[Service]\nEnvironment=LOGCAT_LOG_DIR=%s\nReadWritePaths=%s\n' "$new" "$new"
+} > "$backup/new.conf"
+changed=1
+install -m 0644 "$backup/new.conf" "$conf"
+systemctl daemon-reload
+systemctl start logcat.service
+systemctl is-active --quiet logcat.service
+committed=1
+printf '迁移完成。新日志目录：%s\n旧日志仍保留：%s\n请确认 Web 日志查看和新日志写入后再手工清理旧数据。\n' "$new" "$oldreal"

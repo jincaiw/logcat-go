@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "info": {
+    "version": "1.0",
+    "vendor": "Demo",
+    "model": "Firewall",
+    "description": "演示分号 KV 格式，处置及等级仅适用于本例",
+    "cases": [
+      {
+        "sample": "<134>Dec 17 10:20:30 Firewall attack_type=SQL注入;src=192.0.2.3;dst=192.0.2.11;level=high;action=deny",
+        "expect": {"event_name": "SQL注入", "src_ip": "192.0.2.3", "dst_ip": "192.0.2.11", "severity_rank": "3", "action": "已阻断"}
+      },
+      {
+        "sample": "attack_type=扫描;src=192.0.2.10;dst=192.0.2.11;level=low;action=allow",
+        "expect": {"event_name": "扫描", "severity_rank": "1", "action": "已放行"}
+      },
+      {"sample": "event=login;src=192.0.2.1", "status": "unmatched"},
+      {"sample": "attack_type=扫描;src=invalid", "status": "failed"}
+    ]
+  },
+  "device_type": "Firewall",
+  "steps": [{"op": "syslog"}, {"op": "kv", "arg": ";", "extra": "="}],
+  "match": [{"field": "attack_type", "operator": "exists", "value": ""}],
+  "mapping": {
+    "event_name": "attack_type", "src_ip": "src", "dst_ip": "dst",
+    "severity": "level", "severity_rank": "level", "action": "action"
+  },
+  "enums": {
+    "severity_rank": {"low": "1", "medium": "2", "high": "3", "critical": "4"},
+    "action": {"deny": "已阻断", "allow": "已放行"}
+  },
+  "required_fields": ["event_name", "src_ip"]
+}
